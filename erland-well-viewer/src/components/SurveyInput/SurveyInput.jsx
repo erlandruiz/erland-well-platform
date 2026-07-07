@@ -219,38 +219,31 @@ function SurveyInput({ surveys, onChangeSurveys, unitSystem }) {
                       }
                     />
 
-                    <button
-                      type="button"
-                      className="survey-input__datetime-button"
-                      title="Seleccionar fecha y hora"
-                      onClick={() => {
-                        const picker = document.getElementById(
-                          `datetime-picker-${index}`,
-                        );
+                    <div className="survey-input__datetime-picker-wrapper">
+                      <button
+                        type="button"
+                        className="survey-input__datetime-button"
+                        title="Seleccionar fecha y hora"
+                        tabIndex={-1}
+                      >
+                        📅
+                      </button>
 
-                        if (picker?.showPicker) {
-                          picker.showPicker();
-                          return;
+                      <input
+                        id={`datetime-picker-${index}`}
+                        type="datetime-local"
+                        step="1"
+                        className="survey-input__datetime-hidden-picker"
+                        value={
+                          station.dateTime?.includes("T")
+                            ? station.dateTime
+                            : ""
                         }
-
-                        picker?.click();
-                      }}
-                    >
-                      📅
-                    </button>
-
-                    <input
-                      id={`datetime-picker-${index}`}
-                      type="datetime-local"
-                      step="1"
-                      className="survey-input__datetime-hidden-picker"
-                      value={
-                        station.dateTime?.includes("T") ? station.dateTime : ""
-                      }
-                      onChange={(event) =>
-                        updateStation(index, "dateTime", event.target.value)
-                      }
-                    />
+                        onChange={(event) =>
+                          updateStation(index, "dateTime", event.target.value)
+                        }
+                      />
+                    </div>
                   </div>
                 </td>
 
