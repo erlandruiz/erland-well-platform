@@ -28,6 +28,8 @@ export { DLS_COURSE_LENGTH } from "./constants/units.js";
 
 export { calculateDls } from "./trajectory/dls.js";
 
+export {calculateBuildRate, calculateTurnRate, calculateToolface, calculateSteeringRates}  from "./trajectory/steering.js"
+
 export { calculateVerticalSection } from "./trajectory/verticalSection.js";
 
 export { calculateTrajectoryWithVerticalSection } from "./trajectory/trajectoryWithVerticalSection.js";

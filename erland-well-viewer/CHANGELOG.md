@@ -1,4 +1,97 @@
 # Changelog
+## [0.5.0] - Date / Time, Build Rate, Turn Rate and Table Readability
+
+**Español:**
+Se agregaron mejoras para análisis técnico en la tabla de resultados, manejo de fecha/hora por estación y mejor lectura visual de tablas grandes.
+
+**English:**
+Added improvements for technical analysis in the results table, per-station date/time handling, and better visual readability for large tables.
+
+### Agregado / Added
+
+* Nueva columna `Date / Time` por estación de survey.
+
+* New `Date / Time` column per survey station.
+
+* Nuevo campo `Date / Time` en la entrada de surveys.
+
+* New `Date / Time` field in survey input.
+
+* Botón de calendario para seleccionar fecha y hora visualmente.
+
+* Calendar button to visually select date and time.
+
+* Soporte interno para guardar segundos en `Date / Time`.
+
+* Internal support for storing seconds in `Date / Time`.
+
+* Nueva columna `Build Rate` en la tabla de resultados.
+
+* New `Build Rate` column in the results table.
+
+* Nueva columna `Turn Rate` en la tabla de resultados.
+
+* New `Turn Rate` column in the results table.
+
+* Nueva imagen Open Graph para compartir el viewer en WhatsApp y redes sociales.
+
+* New Open Graph image for sharing the viewer on WhatsApp and social networks.
+
+### Mejorado / Improved
+
+* Las tablas principales ahora usan `zebra striping` para mejorar la lectura en pantallas pequeñas y durante el desplazamiento horizontal.
+
+* Main tables now use `zebra striping` to improve readability on small screens and during horizontal scrolling.
+
+* Se agregaron variables globales de tema para los colores de filas alternadas.
+
+* Added global theme variables for alternating row colors.
+
+* `DLS` se mantiene como última columna técnica principal en la tabla de resultados.
+
+* `DLS` remains the last main technical column in the results table.
+
+* Los modelos demo cargan fechas de demostración generadas automáticamente desde un día anterior al momento de carga.
+
+* Demo wells load automatically generated demo dates from one day before the loading moment.
+
+* Al crear un nuevo proyecto, la estación inicial toma la fecha y hora actual del momento del reinicio.
+
+* When creating a new project, the initial station takes the current date and time from the reset moment.
+
+* Al agregar una nueva estación, `Date / Time` toma la fecha, hora y segundos actuales del momento del clic.
+
+* When adding a new station, `Date / Time` takes the current date, time, and seconds from the click moment.
+
+### Preparación para ROP / ROP Preparation
+
+**Español:**
+`Date / Time` se muestra en pantalla como `dd/mm/yyyy HH:mm`, pero se guarda internamente con segundos para permitir cálculos futuros como ROP.
+
+**English:**
+`Date / Time` is displayed on screen as `dd/mm/yyyy HH:mm`, but it is stored internally with seconds to support future calculations such as ROP.
+
+**Español:**
+La validación estricta de incremento de fecha/hora se mantiene para preparar el viewer para cálculos dependientes del tiempo.
+
+**English:**
+Strict date/time increment validation is preserved to prepare the viewer for time-dependent calculations.
+
+### Tool Face
+
+**Español:**
+`Tool Face` ya existe como valor calculado desde `erland-well-core`, pero permanece oculto en el viewer hasta contar con validación de campo.
+
+**English:**
+`Tool Face` already exists as a calculated value from `erland-well-core`, but it remains hidden in the viewer until field validation is available.
+
+### Build Status
+
+```txt
+✓ built successfully
+erland-well-viewer v0.5.0
+```
+
 ## [0.4.0] - Planned vs Actual Comparison
 
 **Español:**

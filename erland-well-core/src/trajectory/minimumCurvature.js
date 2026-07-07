@@ -4,18 +4,18 @@ import { validateSurveyList } from "../validation/surveyValidator.js";
 import { calculateDoglegRad } from "./dogleg.js";
 import { calculateRatioFactor } from "./ratioFactor.js";
 import { calculateDls } from "./dls.js";
-
+import { calculateSteeringRates } from "./steering.js";
 /**
  * Calcula la trayectoria de un pozo usando el método Minimum Curvature.
  * Calculates a well trajectory using the Minimum Curvature method.
  *
  * ESPAÑOL:
  * Recibe estaciones de survey con MD, INC y AZI.
- * Devuelve TVD, North, East, Dogleg, Ratio Factor y DLS.
+ * Devuelve TVD, North, East, Dogleg, Ratio Factor, DLS, Build Rate, Turn Rate y Tool Face.
  *
  * ENGLISH:
  * Receives survey stations with MD, INC and AZI.
- * Returns TVD, North, East, Dogleg, Ratio Factor and DLS.
+ * Returns TVD, North, East, Dogleg, Ratio Factor, DLS, Build Rate, Turn Rate and Tool Face.
  *
  * @param {Array} surveys - Lista de surveys / Survey list
  * @param {Object} options - Opciones de cálculo / Calculation options
@@ -47,6 +47,9 @@ export function calculateMinimumCurvature(surveys, options = {}) {
       deltaEast: 0,
       east: initialEast,
       dls: 0,
+      buildRate: null,
+      turnRate: null,
+      toolface: null,
     },
   ];
 
@@ -100,6 +103,22 @@ export function calculateMinimumCurvature(surveys, options = {}) {
 
     const dls = calculateDls(doglegDeg, deltaMd, dlsCourseLength);
 
+    /*
+     * Español:
+     * Calculamos los valores direccionales del intervalo:
+     * Build Rate, Turn Rate y Tool Face.
+     *
+     * English:
+     * We calculate the directional interval values:
+     * Build Rate, Turn Rate, and Tool Face.
+     */
+    const { buildRate, turnRate, toolface } = calculateSteeringRates(
+      previousSurvey,
+      currentSurvey,
+      deltaMd,
+      dlsCourseLength,
+    );
+
     results.push({
       md: currentSurvey.md,
       inc: currentSurvey.inc,
@@ -115,6 +134,9 @@ export function calculateMinimumCurvature(surveys, options = {}) {
       deltaEast,
       east,
       dls,
+      buildRate,
+      turnRate,
+      toolface,
     });
   }
 

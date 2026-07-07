@@ -28,7 +28,7 @@ const TRAJECTORY_DISPLAY_MODES = {
   BOTH: "both",
 };
 
-const initialSurveys = [{ md: 0.0, inc: 0.0, azi: 0.0 }];
+const initialSurveys = [{ md: 0.0, inc: 0.0, azi: 0.0, dateTime: "" }];
 
 const initialProject = {
   unitSystem: "feet",
@@ -42,14 +42,185 @@ function loadProjectFromStorage() {
   const savedProject = localStorage.getItem(STORAGE_KEY);
 
   if (!savedProject) {
-    return initialProject;
+    return createInitialProject();
   }
 
   try {
     return JSON.parse(savedProject);
   } catch {
-    return initialProject;
+    return createInitialProject();
   }
+}
+
+
+
+function getCurrentDateTimeLocal() {
+  /*
+   * Español:
+   * Devuelve la fecha/hora actual con segundos en formato interno seguro.
+   * Ejemplo: 2026-07-04T18:37:25
+   *
+   * English:
+   * Returns the current date/time with seconds in a safe internal format.
+   * Example: 2026-07-04T18:37:25
+   */
+  const now = new Date();
+  const timezoneOffsetMs = now.getTimezoneOffset() * 60 * 1000;
+
+  return new Date(now.getTime() - timezoneOffsetMs).toISOString().slice(0, 19);
+}
+
+function addSecondsToDateTimeLocal(dateTime, secondsToAdd) {
+  const date = new Date(dateTime);
+  date.setSeconds(date.getSeconds() + secondsToAdd);
+
+  const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000;
+
+  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 19);
+}
+
+function subtractDaysFromDateTimeLocal(dateTime, daysToSubtract) {
+  const date = new Date(dateTime);
+  date.setDate(date.getDate() - daysToSubtract);
+
+  const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000;
+
+  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 19);
+}
+
+function createInitialSurveys() {
+  return [
+    {
+      md: 0.0,
+      inc: 0.0,
+      azi: 0.0,
+      dateTime: getCurrentDateTimeLocal(),
+    },
+  ];
+}
+
+function createInitialProject() {
+  return {
+    unitSystem: "feet",
+    plannedSurveys: createInitialSurveys(),
+    actualSurveys: createInitialSurveys(),
+    verticalSectionDirection: 0,
+    trajectoryDisplayMode: TRAJECTORY_DISPLAY_MODES.BOTH,
+  };
+}
+
+function normalizeSurveysDateTime(surveys) {
+  /*
+   * Español:
+   * Compatibilidad con proyectos antiguos.
+   * Si dateTime no tiene segundos, agregamos :00.
+   *
+   * English:
+   * Compatibility with older projects.
+   * If dateTime does not have seconds, we add :00.
+   */
+  return surveys.map((survey) => {
+    const dateTime = survey.dateTime ?? "";
+
+    return {
+      ...survey,
+      dateTime:
+        dateTime && dateTime.length === 16 ? `${dateTime}:00` : dateTime,
+    };
+  });
+}
+
+function addMinutesToDateTimeLocal(dateTime, minutesToAdd) {
+  const date = new Date(dateTime);
+  date.setMinutes(date.getMinutes() + minutesToAdd);
+
+  const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000;
+
+  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16);
+}
+
+function applyIncrementalDateTimesToDemoSurveys(
+  surveys,
+  startDateTime,
+  intervalSeconds = 1,
+) {
+  /*
+   * Español:
+   * Para modelos demo usamos una fecha de un día antes,
+   * y aumentamos segundos por estación.
+   *
+   * English:
+   * For demo models, we use a date from one day before,
+   * and increase seconds per station.
+   */
+  return surveys.map((survey, index) => ({
+    ...survey,
+    dateTime: addSecondsToDateTimeLocal(startDateTime, index * intervalSeconds),
+  }));
+}
+
+function parseSurveyDateTimeToTimestamp(value) {
+  if (!value) {
+    return null;
+  }
+
+  const timestamp = new Date(value).getTime();
+
+  return Number.isNaN(timestamp) ? NaN : timestamp;
+}
+
+function validateIncreasingDateTimes(surveys) {
+  /*
+   * Español:
+   * Date / Time puede estar vacío.
+   * Pero si se llena, debe aumentar estación por estación.
+   *
+   * English:
+   * Date / Time can be empty.
+   * But if filled, it must increase station by station.
+   */
+  let previousTimestamp = null;
+
+  for (let index = 0; index < surveys.length; index += 1) {
+    const station = surveys[index];
+
+    if (!station.dateTime) {
+      continue;
+    }
+
+    const currentTimestamp = parseSurveyDateTimeToTimestamp(station.dateTime);
+
+    if (Number.isNaN(currentTimestamp)) {
+      return `Date / Time inválido en estación ${index + 1}.`;
+    }
+
+    if (previousTimestamp !== null && currentTimestamp <= previousTimestamp) {
+      return (
+        `Date / Time debe aumentar en la estación ${index + 1}. ` +
+        "La fecha/hora debe ser mayor que la estación anterior."
+      );
+    }
+
+    previousTimestamp = currentTimestamp;
+  }
+
+  return null;
+}
+
+function applyDateTimeToDemoSurveys(surveys, dateTime) {
+  /*
+   * Español:
+   * Al cargar un modelo demo, asignamos la fecha/hora actual
+   * a cada estación del survey.
+   *
+   * English:
+   * When loading a demo model, we assign the current date/time
+   * to each survey station.
+   */
+  return surveys.map((survey) => ({
+    ...survey,
+    dateTime,
+  }));
 }
 
 function calculateTrajectorySafely(
@@ -58,10 +229,42 @@ function calculateTrajectorySafely(
   verticalSectionDirection,
 ) {
   try {
-    const results = calculateTrajectoryWithVerticalSection(surveys, {
-      dlsCourseLength,
-      verticalSectionDirection,
-    });
+    const dateTimeError = validateIncreasingDateTimes(surveys);
+
+    if (dateTimeError) {
+      return {
+        results: [],
+        error: dateTimeError,
+      };
+    }
+
+    /*
+     * Español:
+     * El core solo necesita MD, INC y AZI.
+     * Date / Time se conserva en el viewer para cálculos futuros como ROP.
+     *
+     * English:
+     * The core only needs MD, INC and AZI.
+     * Date / Time is preserved in the viewer for future calculations like ROP.
+     */
+    const calculationSurveys = surveys.map(({ md, inc, azi }) => ({
+      md,
+      inc,
+      azi,
+    }));
+
+    const calculatedResults = calculateTrajectoryWithVerticalSection(
+      calculationSurveys,
+      {
+        dlsCourseLength,
+        verticalSectionDirection,
+      },
+    );
+
+    const results = calculatedResults.map((row, index) => ({
+      ...row,
+      dateTime: surveys[index]?.dateTime ?? "",
+    }));
 
     return {
       results,
@@ -77,6 +280,7 @@ function calculateTrajectorySafely(
 
 function App() {
   const savedProject = loadProjectFromStorage();
+  const defaultProject = createInitialProject();
 
   /*
    * Compatibilidad con proyectos guardados antes de v0.4.0.
@@ -89,29 +293,30 @@ function App() {
    * plannedSurveys
    * actualSurveys
    */
-  const savedLegacySurveys = savedProject.surveys ?? initialSurveys;
+  const savedLegacySurveys =
+    savedProject.surveys ?? defaultProject.actualSurveys;
 
   const [activeView, setActiveView] = useState("input");
 
   const [unitSystem, setUnitSystem] = useState(
-    savedProject.unitSystem ?? initialProject.unitSystem,
+    savedProject.unitSystem ?? defaultProject.unitSystem,
   );
 
   const [plannedSurveys, setPlannedSurveys] = useState(
-    savedProject.plannedSurveys ?? savedLegacySurveys,
+    normalizeSurveysDateTime(savedProject.plannedSurveys ?? savedLegacySurveys),
   );
 
   const [actualSurveys, setActualSurveys] = useState(
-    savedProject.actualSurveys ?? savedLegacySurveys,
+    normalizeSurveysDateTime(savedProject.actualSurveys ?? savedLegacySurveys),
   );
 
   const [verticalSectionDirection, setVerticalSectionDirection] = useState(
     savedProject.verticalSectionDirection ??
-      initialProject.verticalSectionDirection,
+      defaultProject.verticalSectionDirection,
   );
 
   const [trajectoryDisplayMode, setTrajectoryDisplayMode] = useState(
-    savedProject.trajectoryDisplayMode ?? initialProject.trajectoryDisplayMode,
+    savedProject.trajectoryDisplayMode ?? defaultProject.trajectoryDisplayMode,
   );
 
   const unitConfig = getUnitConfig(unitSystem);
@@ -223,11 +428,13 @@ function App() {
       return;
     }
 
-    setUnitSystem(initialProject.unitSystem);
-    setPlannedSurveys(initialProject.plannedSurveys);
-    setActualSurveys(initialProject.actualSurveys);
-    setVerticalSectionDirection(initialProject.verticalSectionDirection);
-    setTrajectoryDisplayMode(initialProject.trajectoryDisplayMode);
+    const nextProject = createInitialProject();
+
+    setUnitSystem(nextProject.unitSystem);
+    setPlannedSurveys(nextProject.plannedSurveys);
+    setActualSurveys(nextProject.actualSurveys);
+    setVerticalSectionDirection(nextProject.verticalSectionDirection);
+    setTrajectoryDisplayMode(nextProject.trajectoryDisplayMode);
     setActiveView("input");
 
     localStorage.removeItem(STORAGE_KEY);
@@ -253,6 +460,11 @@ function App() {
     }
 
     setUnitSystem(selectedDemoWell.unitSystem);
+    const demoStartDateTime = subtractDaysFromDateTimeLocal(
+      getCurrentDateTimeLocal(),
+      1,
+    );
+    const currentDateTime = getCurrentDateTimeLocal();
 
     /*
      * Por ahora cargamos el demo como planned y actual.
@@ -261,13 +473,23 @@ function App() {
      * Después podremos crear demos donde planned y actual sean diferentes.
      */
     setPlannedSurveys(
-      selectedDemoWell.plannedSurveys ?? selectedDemoWell.surveys,
+      applyIncrementalDateTimesToDemoSurveys(
+        normalizeSurveysDateTime(
+          selectedDemoWell.plannedSurveys ?? selectedDemoWell.surveys,
+        ),
+        demoStartDateTime,
+      ),
     );
 
     setActualSurveys(
-      selectedDemoWell.actualSurveys ??
-        selectedDemoWell.plannedSurveys ??
-        selectedDemoWell.surveys,
+      applyIncrementalDateTimesToDemoSurveys(
+        normalizeSurveysDateTime(
+          selectedDemoWell.actualSurveys ??
+            selectedDemoWell.plannedSurveys ??
+            selectedDemoWell.surveys,
+        ),
+        demoStartDateTime,
+      ),
     );
 
     setVerticalSectionDirection(selectedDemoWell.verticalSectionDirection);

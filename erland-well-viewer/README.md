@@ -17,7 +17,7 @@ Versión visual funcional en desarrollo. Actualmente permite ingresar surveys pr
 Functional visual version in development. It currently allows entering planned and actual surveys, selecting units, calculating full trajectories, comparing Planned vs Actual, visualizing trajectories in 2D/3D, and loading demo wells.
 
 ```txt
-Version: 0.4.0
+Version: 0.5.0
 ```
 
 ---
@@ -78,6 +78,7 @@ Allows entering survey stations with:
 * MD / Measured Depth
 * INC / Inclination
 * AZI / Azimuth
+* Date / Time / Fecha y hora
 
 Los campos aceptan valores decimales, por ejemplo:
 
@@ -94,6 +95,18 @@ Los campos numéricos no muestran flechas de incremento/decremento para evitar c
 
 **English:**
 Numeric fields do not show increment/decrement arrows to avoid accidental changes.
+
+**Español:**
+Cada estación de survey puede incluir `Date / Time`. El valor se muestra visualmente en formato `dd/mm/yyyy HH:mm`, pero se guarda internamente con segundos para futuros cálculos como ROP.
+
+**English:**
+Each survey station can include `Date / Time`. The value is displayed visually in `dd/mm/yyyy HH:mm` format, but it is stored internally with seconds for future calculations such as ROP.
+
+**Español:**
+El campo incluye un botón de calendario para seleccionar fecha y hora de forma visual.
+
+**English:**
+The field includes a calendar button to visually select date and time.
 
 ---
 
@@ -180,9 +193,11 @@ Pozo Modelo 3360 m
 
 **Español:**
 Al cargar un pozo modelo, se reemplazan los surveys actuales, se configura automáticamente la unidad correcta y se establece la dirección de Vertical Section.
+Al cargar un pozo modelo, las estaciones reciben fechas de demostración generadas automáticamente. Estas fechas se asignan desde un día anterior al momento de carga y usan segundos incrementales para mantener una secuencia válida.
 
 **English:**
 When loading a demo well, the current surveys are replaced, the correct unit system is automatically configured, and the Vertical Section Direction is set.
+When loading a demo well, stations receive automatically generated demo dates. These dates are assigned from one day before the loading moment and use incremental seconds to keep a valid sequence.
 
 ---
 
@@ -223,13 +238,18 @@ Incluye / Includes:
 * Delta East
 * East
 * Vertical Section
+* Build Rate / Tasa de construcción
+* Turn Rate / Tasa de giro
+* Date / Time / Fecha y hora
 * DLS / Dogleg Severity
 
 **Español:**
 La pestaña `Comparación` muestra las diferencias entre la trayectoria real y la trayectoria propuesta usando la lógica `Actual - Planned`.
+`Build Rate` y `Turn Rate` se muestran en la tabla de resultados para facilitar el análisis técnico por intervalo. `Tool Face` ya existe como valor calculado en el core, pero por ahora permanece oculto en el viewer hasta contar con una validación de campo.
 
 **English:**
 The `Comparison` tab shows the differences between the actual trajectory and the planned trajectory using the `Actual - Planned` logic.
+`Build Rate` and `Turn Rate` are displayed in the results table to support technical interval analysis. `Tool Face` already exists as a calculated value in the core, but it remains hidden in the viewer for now until field validation is available.
 
 Incluye / Includes:
 
@@ -377,11 +397,13 @@ This allows refreshing the page without losing the entered surveys or the main v
 
 Se guarda / It saves:
 
-* Planned Surveys / Surveys propuestos
+* Planned Surveys / Surveys propuestos 
 * Actual Surveys / Surveys reales
+* Date / Time por estación / Date / Time per station
 * Unit system
 * Vertical Section Direction
 * Trajectory display mode: Planned, Actual or Both
+  
 
 
 ---
@@ -404,6 +426,18 @@ Al reiniciar / On reset:
 * Se desbloquean las unidades / Units are unlocked.
 * Se reinicia el modo de visualización de trayectoria / The trajectory display mode is reset.
 * Se limpia el `localStorage` / `localStorage` is cleared.
+
+**Español:**
+Al crear un nuevo proyecto, la estación inicial recibe automáticamente la fecha y hora actual del momento del reinicio.
+
+**English:**
+When creating a new project, the initial station automatically receives the current date and time from the reset moment.
+
+**Español:**
+Al agregar una nueva estación, el campo `Date / Time` toma la fecha, hora y segundos actuales del momento en que se presiona `Agregar estación`.
+
+**English:**
+When adding a new station, the `Date / Time` field takes the current date, time, and seconds from the moment `Agregar estación` is pressed.
 
 ---
 
@@ -586,14 +620,72 @@ La comparación Planned vs Actual usa el MD del survey real como referencia. Si 
 **English:**
 The Planned vs Actual comparison uses the actual survey MD as the reference. If the plan has the same MD, it displays `Exact MD`. If that exact MD does not exist but is inside the planned range, it displays `Interpolated`.
 
+**Español:**
+`Date / Time` se conserva en el viewer y no se envía al core para los cálculos de trayectoria. El core sigue calculando únicamente con `MD`, `INC` y `AZI`.
+
+**English:**
+`Date / Time` is preserved in the viewer and is not sent to the core for trajectory calculations. The core continues calculating only with `MD`, `INC`, and `AZI`.
+
+**Español:**
+Los segundos se conservan internamente aunque no se muestren en pantalla. Esto prepara el viewer para cálculos futuros como ROP.
+
+**English:**
+Seconds are preserved internally even though they are not displayed on screen. This prepares the viewer for future calculations such as ROP.
+
+--- 
+
+## Viewer Improvements v0.5.0 / Mejoras del Viewer v0.5.0
+
+**Español:**
+En la versión `0.5.0`, `erland-well-viewer` agrega mejoras enfocadas en lectura técnica, preparación para cálculos operativos futuros y mejor presentación al compartir el proyecto.
+
+**English:**
+In version `0.5.0`, `erland-well-viewer` adds improvements focused on technical readability, preparation for future operational calculations, and better presentation when sharing the project.
+
+### Date / Time por estación / Date / Time per station
+
+**Español:**
+Cada estación puede tener un campo `Date / Time`. En pantalla se muestra como `dd/mm/yyyy HH:mm`, pero internamente se conserva con segundos para permitir cálculos futuros como ROP.
+
+**English:**
+Each station can have a `Date / Time` field. On screen it is displayed as `dd/mm/yyyy HH:mm`, but internally it is preserved with seconds to support future calculations such as ROP.
+
+### Build Rate y Turn Rate / Build Rate and Turn Rate
+
+**Español:**
+La tabla de resultados ahora muestra `Build Rate` y `Turn Rate` antes de `DLS`, manteniendo `DLS` como última columna técnica principal.
+
+**English:**
+The results table now displays `Build Rate` and `Turn Rate` before `DLS`, keeping `DLS` as the last main technical column.
+
+### Tool Face oculto / Hidden Tool Face
+
+**Español:**
+`Tool Face` se mantiene calculado desde el core, pero permanece oculto en el viewer hasta contar con datos reales de campo para validarlo correctamente.
+
+**English:**
+`Tool Face` remains calculated from the core, but it stays hidden in the viewer until real field data is available for proper validation.
+
+### Zebra Striping en tablas / Table Zebra Striping
+
+**Español:**
+Las tablas principales ahora usan filas alternadas para mejorar la lectura durante el desplazamiento horizontal.
+
+**English:**
+The main tables now use alternating row colors to improve readability during horizontal scrolling.
+
+Aplica en / Applies to:
+
+```txt
+Survey Input
+Results
+Planned vs Actual Comparison
+```
 
 ---
 
 ## Próximos pasos / Next Steps
 
-* Integrar Planned vs Actual en la vista 3D.
-
-* Integrate Planned vs Actual into the 3D view.
 
 * Agregar selector de idioma: English / Español.
 
@@ -615,10 +707,6 @@ The Planned vs Actual comparison uses the actual survey MD as the reference. If 
 
 * Add visual row validations.
 
-* Mejorar diseño responsive para celular.
-
-* Improve responsive design for mobile devices.
-
 * Agregar modo de resultados básicos y completos.
 
 * Add basic and full results mode.
@@ -634,6 +722,9 @@ The Planned vs Actual comparison uses the actual survey MD as the reference. If 
 * Evaluar selector de paletas por pozo o por cliente.
 
 * Evaluate palette selector by well or by client.
+* Agregar cálculo de ROP usando Date / Time y Delta MD.
+
+* Add ROP calculation using Date / Time and Delta MD.
 
 
 ---

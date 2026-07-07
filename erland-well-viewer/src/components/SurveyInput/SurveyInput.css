@@ -53,7 +53,11 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: linear-gradient(180deg, var(--color-bg-soft), var(--color-surface));
+  background: linear-gradient(
+    180deg,
+    var(--color-bg-soft),
+    var(--color-surface)
+  );
   color: var(--color-text);
   font-size: 0.85rem;
   text-align: left;
@@ -173,4 +177,80 @@
   .survey-input__add {
     width: 100%;
   }
+}
+
+.survey-input__datetime-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.survey-input__datetime-text {
+  width: 9.4rem !important;
+  min-width: 9.4rem !important;
+  max-width: 9.4rem;
+  font-size: 0.72rem;
+  padding-inline: 0.35rem;
+  text-align: center;
+}
+
+.survey-input__datetime-button {
+  width: 2.35rem;
+  min-width: 2.35rem;
+  height: 2.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.survey-input__datetime-button:hover,
+.survey-input__datetime-button:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  background: var(--color-bg-soft);
+}
+
+.survey-input__datetime-hidden-picker {
+  position: absolute;
+  right: 0;
+  width: 1px !important;
+  min-width: 1px !important;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media screen and (max-width: 430px) {
+  .survey-input__datetime-text {
+    width: 8.8rem !important;
+    min-width: 8.8rem !important;
+    max-width: 8.8rem;
+    font-size: 0.68rem;
+  }
+
+  .survey-input__datetime-button {
+    width: 2.1rem;
+    min-width: 2.1rem;
+  }
+}
+
+.survey-input__table tbody tr:nth-child(odd) td {
+  background: var(--color-table-row-odd);
+}
+
+.survey-input__table tbody tr:nth-child(even) td {
+  background: var(--color-table-row-even);
+}
+
+.survey-input__table tbody tr:hover td {
+  background: var(--color-table-row-hover);
 }

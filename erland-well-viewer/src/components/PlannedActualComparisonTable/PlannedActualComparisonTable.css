@@ -91,7 +91,11 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: linear-gradient(180deg, var(--color-bg-soft), var(--color-surface));
+  background: linear-gradient(
+    180deg,
+    var(--color-bg-soft),
+    var(--color-surface)
+  );
   color: var(--color-text);
   font-size: 0.8rem;
 }
@@ -101,10 +105,6 @@
   color: var(--color-muted);
   font-size: 0.72rem;
   font-weight: 400;
-}
-
-.planned-actual-comparison-table__table tbody tr:hover {
-  background: rgba(56, 189, 248, 0.05);
 }
 
 .planned-actual-comparison-table__badge {
@@ -217,4 +217,16 @@
   .planned-actual-comparison-table__table td {
     padding: 0.65rem;
   }
+}
+
+.planned-actual-comparison-table__table tbody tr:nth-child(odd) td {
+  background: var(--color-table-row-odd);
+}
+
+.planned-actual-comparison-table__table tbody tr:nth-child(even) td {
+  background: var(--color-table-row-even);
+}
+
+.planned-actual-comparison-table__table tbody tr:hover td {
+  background: var(--color-table-row-hover);
 }

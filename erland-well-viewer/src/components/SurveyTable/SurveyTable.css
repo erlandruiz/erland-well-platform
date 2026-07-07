@@ -72,9 +72,7 @@
   font-size: 0.85rem;
 }
 
-.survey-table__table tbody tr:hover {
-  background: rgba(56, 189, 248, 0.05);
-}
+
 
 .survey-table__table-wrapper::-webkit-scrollbar {
   width: 12px;
@@ -104,4 +102,16 @@
   .survey-table__td {
     padding: 0.65rem;
   }
+}
+
+.survey-table__table tbody tr:nth-child(odd) .survey-table__td {
+   background: var(--color-table-row-odd);
+}
+
+.survey-table__table tbody tr:nth-child(even) .survey-table__td {
+  background: var(--color-table-row-even);
+}
+
+.survey-table__table tbody tr:hover .survey-table__td {
+  background: var(--color-table-row-hover);
 }

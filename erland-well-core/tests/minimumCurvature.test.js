@@ -91,4 +91,40 @@ describe("Minimum Curvature / Curvatura mínima", () => {
     expect(resultFeet[1].dls).toBeCloseTo(2, 10);
     expect(resultMeters[1].dls).toBeCloseTo(0.6, 10);
   });
+
+  it("agrega Build Rate, Turn Rate y Tool Face a las estaciones calculadas / adds build rate, turn rate and toolface to calculated stations", () => {
+    /*
+     * Español:
+     * La primera estación no tiene estación anterior,
+     * por eso Build Rate, Turn Rate y Tool Face deben ser null.
+     *
+     * La segunda estación sí tiene intervalo:
+     * - INC cambia +2°
+     * - AZI cambia +3°
+     *
+     * English:
+     * The first station has no previous station,
+     * so Build Rate, Turn Rate, and Tool Face must be null.
+     *
+     * The second station has an interval:
+     * - INC changes by +2°
+     * - AZI changes by +3°
+     */
+    const surveys = [
+      { md: 0, inc: 0, azi: 0 },
+      { md: 100, inc: 2, azi: 3 },
+    ];
+
+    const results = calculateMinimumCurvature(surveys, {
+      dlsCourseLength: 100,
+    });
+
+    expect(results[0].buildRate).toBeNull();
+    expect(results[0].turnRate).toBeNull();
+    expect(results[0].toolface).toBeNull();
+
+    expect(results[1].buildRate).toBeCloseTo(2, 10);
+    expect(results[1].turnRate).toBeCloseTo(3, 10);
+    expect(results[1].toolface).toBeCloseTo(56.309932474, 10);
+  });
 });

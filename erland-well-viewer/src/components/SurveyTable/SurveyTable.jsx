@@ -2,6 +2,43 @@ import { formatFixed } from "erland-well-core";
 import { getUnitConfig } from "../../config/units";
 import "./SurveyTable.css";
 
+function formatNullableFixed(value, decimals) {
+  /*
+   * Español:
+   * La primera estación no tiene estación anterior,
+   * por eso algunos valores como buildRate, turnRate y toolface pueden ser null.
+   *
+   * English:
+   * The first station has no previous station,
+   * so some values like buildRate, turnRate and toolface can be null.
+   */
+  if (value === null || value === undefined) {
+    return "—";
+  }
+
+  return formatFixed(value, decimals);
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return "—";
+  }
+
+  if (!value.includes("T")) {
+    return value;
+  }
+
+  const [datePart, timePart] = value.split("T");
+  const [year, month, day] = datePart.split("-");
+  const [hour, minute] = timePart.split(":");
+
+  if (!year || !month || !day || !hour || !minute) {
+    return value;
+  }
+
+  return `${day}/${month}/${year} ${hour}:${minute}`;
+}
+
 function SurveyTable({ results, unitSystem }) {
   const unitConfig = getUnitConfig(unitSystem);
 
@@ -98,9 +135,32 @@ function SurveyTable({ results, unitSystem }) {
               </th>
 
               <th className="survey-table__th">
+                Build Rate
+                <br />
+                <span>{unitConfig.dlsUnit}</span>
+              </th>
+
+              <th className="survey-table__th">
+                Turn Rate
+                <br />
+                <span>{unitConfig.dlsUnit}</span>
+              </th>
+
+              {/* <th className="survey-table__th">
+                Tool Face
+                <br />
+                <span>{unitConfig.angleUnit}</span>
+              </th> */}
+
+              <th className="survey-table__th">
                 DLS
                 <br />
                 <span>{unitConfig.dlsUnit}</span>
+              </th>
+              <th className="survey-table__th">
+                Date / Time
+                <br />
+                <span>-</span>
               </th>
             </tr>
           </thead>
@@ -152,7 +212,23 @@ function SurveyTable({ results, unitSystem }) {
                   {formatFixed(row.verticalSection, 15)}
                 </td>
 
+                <td className="survey-table__td">
+                  {formatNullableFixed(row.buildRate, 15)}
+                </td>
+
+                <td className="survey-table__td">
+                  {formatNullableFixed(row.turnRate, 15)}
+                </td>
+
+                {/* <td className="survey-table__td">
+                  {formatNullableFixed(row.toolface, 15)}
+                </td> */}
+
                 <td className="survey-table__td">{formatFixed(row.dls, 15)}</td>
+
+                <td className="survey-table__td">
+                  {formatDateTime(row.dateTime)}
+                </td>
               </tr>
             ))}
           </tbody>
