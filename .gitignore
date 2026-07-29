@@ -24,3 +24,21 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+# Test coverage
+coverage/
+**/coverage/
+
+# Additional environment files
+.env.*
+!.env.example
+!.env.*.example
+
+# Application logs
+logs/
+**/logs/
+*.log
+
+# Temporary test files
+.nyc_output/
+**/.nyc_output/
