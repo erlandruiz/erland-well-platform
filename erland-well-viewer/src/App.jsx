@@ -18,9 +18,18 @@ import { DEMO_WELLS } from "./data/demoWells";
 
 import { getUnitConfig } from "./config/units";
 
-import "./App.css";
+import {
+  getInitialLanguage,
+  getTranslations,
+  saveLanguage,
+} from "./i18n/translation";
 
-const STORAGE_KEY = "erland-well-viewer-project";
+import {
+  getOrCreateWorkspaceId,
+  getWorkspaceStorageKey,
+} from "./workspace/workspaceIdentity";
+
+import "./App.css";
 
 const TRAJECTORY_DISPLAY_MODES = {
   PLANNED: "planned",
@@ -28,18 +37,17 @@ const TRAJECTORY_DISPLAY_MODES = {
   BOTH: "both",
 };
 
-const initialSurveys = [{ md: 0.0, inc: 0.0, azi: 0.0, dateTime: "" }];
 
-const initialProject = {
-  unitSystem: "feet",
-  plannedSurveys: initialSurveys,
-  actualSurveys: initialSurveys,
-  verticalSectionDirection: 0,
-  trajectoryDisplayMode: TRAJECTORY_DISPLAY_MODES.BOTH,
-};
 
-function loadProjectFromStorage() {
-  const savedProject = localStorage.getItem(STORAGE_KEY);
+/*
+ * Carga el proyecto correspondiente a un
+ * espacio de trabajo específico.
+ *
+ * Loads the project corresponding to a
+ * specific workspace.
+ */
+function loadProjectFromStorage(workspaceStorageKey) {
+  const savedProject = localStorage.getItem(workspaceStorageKey);
 
   if (!savedProject) {
     return createInitialProject();
@@ -51,8 +59,6 @@ function loadProjectFromStorage() {
     return createInitialProject();
   }
 }
-
-
 
 function getCurrentDateTimeLocal() {
   /*
@@ -130,14 +136,7 @@ function normalizeSurveysDateTime(surveys) {
   });
 }
 
-function addMinutesToDateTimeLocal(dateTime, minutesToAdd) {
-  const date = new Date(dateTime);
-  date.setMinutes(date.getMinutes() + minutesToAdd);
 
-  const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000;
-
-  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16);
-}
 
 function applyIncrementalDateTimesToDemoSurveys(
   surveys,
@@ -207,21 +206,7 @@ function validateIncreasingDateTimes(surveys) {
   return null;
 }
 
-function applyDateTimeToDemoSurveys(surveys, dateTime) {
-  /*
-   * Español:
-   * Al cargar un modelo demo, asignamos la fecha/hora actual
-   * a cada estación del survey.
-   *
-   * English:
-   * When loading a demo model, we assign the current date/time
-   * to each survey station.
-   */
-  return surveys.map((survey) => ({
-    ...survey,
-    dateTime,
-  }));
-}
+
 
 function calculateTrajectorySafely(
   surveys,
@@ -279,7 +264,39 @@ function calculateTrajectorySafely(
 }
 
 function App() {
-  const savedProject = loadProjectFromStorage();
+  /*
+   * Identificador permanente de esta pestaña
+   * o espacio de trabajo.
+   *
+   * Permanent identifier for this tab
+   * or workspace.
+   */
+  const [workspaceId] = useState(() => getOrCreateWorkspaceId());
+
+  /*
+   * Clave independiente utilizada para guardar
+   * los datos técnicos de este workspace.
+   *
+   * Independent key used to save the technical
+   * data of this workspace.
+   */
+  const workspaceStorageKey = useMemo(
+    () => getWorkspaceStorageKey(workspaceId),
+    [workspaceId],
+  );
+
+  /*
+   * El proyecto se carga una sola vez cuando
+   * se inicializa el workspace.
+   *
+   * The project is loaded once when
+   * the workspace initializes.
+   */
+  const savedProject = useMemo(
+    () => loadProjectFromStorage(workspaceStorageKey),
+    [workspaceStorageKey],
+  );
+
   const defaultProject = createInitialProject();
 
   /*
@@ -297,6 +314,17 @@ function App() {
     savedProject.surveys ?? defaultProject.actualSurveys;
 
   const [activeView, setActiveView] = useState("input");
+  /*
+   * Idioma visible de la aplicación.
+   * Visible application language.
+   *
+   * Se inicializa desde localStorage o desde
+   * el idioma preferido del navegador.
+   *
+   * It initializes from localStorage or from
+   * the browser's preferred language.
+   */
+  const [language, setLanguage] = useState(() => getInitialLanguage());
 
   const [unitSystem, setUnitSystem] = useState(
     savedProject.unitSystem ?? defaultProject.unitSystem,
@@ -320,6 +348,11 @@ function App() {
   );
 
   const unitConfig = getUnitConfig(unitSystem);
+  /*
+   * Textos correspondientes al idioma seleccionado.
+   * Texts corresponding to the selected language.
+   */
+  const translations = useMemo(() => getTranslations(language), [language]);
 
   const isUnitLocked = plannedSurveys.length > 1 || actualSurveys.length > 1;
 
@@ -398,14 +431,34 @@ function App() {
       trajectoryDisplayMode,
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(projectToSave));
+    localStorage.setItem(workspaceStorageKey, JSON.stringify(projectToSave));
   }, [
+    workspaceStorageKey,
     unitSystem,
     plannedSurveys,
     actualSurveys,
     verticalSectionDirection,
     trajectoryDisplayMode,
   ]);
+
+  /*
+   * Guarda la preferencia de idioma separada
+   * de los datos técnicos del proyecto.
+   *
+   * Saves the language preference separately
+   * from the project's technical data.
+   */
+  useEffect(() => {
+    saveLanguage(language);
+  }, [language]);
+
+  /*
+   * Cambia el idioma visible del Viewer.
+   * Changes the visible language of the Viewer.
+   */
+  function handleChangeLanguage(nextLanguage) {
+    setLanguage(nextLanguage);
+  }
 
   function handleChangeUnitSystem(nextUnitSystem) {
     if (isUnitLocked) {
@@ -437,7 +490,7 @@ function App() {
     setTrajectoryDisplayMode(nextProject.trajectoryDisplayMode);
     setActiveView("input");
 
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(workspaceStorageKey);
   }
 
   function handleLoadDemoWell(demoWellId) {
@@ -464,7 +517,7 @@ function App() {
       getCurrentDateTimeLocal(),
       1,
     );
-    const currentDateTime = getCurrentDateTimeLocal();
+    
 
     /*
      * Por ahora cargamos el demo como planned y actual.
@@ -500,6 +553,9 @@ function App() {
   return (
     <main className="app">
       <Navbar
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
+        translations={translations.navbar}
         unitSystem={unitSystem}
         onChangeUnitSystem={handleChangeUnitSystem}
         isUnitLocked={isUnitLocked}
@@ -576,3 +632,10 @@ function App() {
 }
 
 export default App;
+
+// La conexión quedará:
+// App.jsx
+// ├── language
+// ├── translations
+// └── Navbar
+//     └── LanguageSelector

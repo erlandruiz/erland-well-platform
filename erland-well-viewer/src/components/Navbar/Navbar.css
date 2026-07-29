@@ -1,84 +1,180 @@
+/*
+ * Barra principal del Viewer.
+ * Main Viewer navigation bar.
+ */
+
 .navbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
+
   margin-bottom: 1rem;
   padding: 1rem 1.15rem;
+
   border: 1px solid var(--color-border);
   border-radius: 16px;
+
   background:
-    linear-gradient(135deg, rgba(56, 189, 248, 0.08), transparent 40%),
-    linear-gradient(180deg, var(--color-surface-soft), var(--color-surface));
+    linear-gradient(
+      135deg,
+      rgba(56, 189, 248, 0.08),
+      transparent 40%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-surface-soft),
+      var(--color-surface)
+    );
+
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
 }
 
+/*
+ * Identidad visual.
+ * Visual identity.
+ */
+
 .navbar__brand {
   display: flex;
+  flex: 1 1 300px;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
+}
+
+.navbar__brand > div {
+  min-width: 0;
 }
 
 .navbar__logo {
   display: grid;
   place-items: center;
+
   width: 48px;
   height: 48px;
   flex: 0 0 auto;
+
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--color-primary), #0284c7);
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--color-primary),
+      #0284c7
+    );
+
   color: #ffffff;
   font-weight: 700;
   letter-spacing: 0.05em;
-  box-shadow: 0 10px 22px rgba(56, 189, 248, 0.24);
+
+  box-shadow:
+    0 10px 22px rgba(56, 189, 248, 0.24);
 }
 
 .navbar__title {
   margin: 0;
+
   color: var(--color-primary);
   font-size: 1.4rem;
 }
 
 .navbar__subtitle {
   margin: 0.25rem 0 0;
+
   color: var(--color-text-soft);
   font-size: 0.9rem;
 }
 
+/*
+ * Utilizamos columnas estables para evitar
+ * que los controles se desplacen al cambiar
+ * entre Español e Inglés.
+ *
+ * Stable columns prevent controls from moving
+ * when switching between Spanish and English.
+ */
+
 .navbar__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns:
+    180px
+    220px
+    145px
+    150px
+    auto;
+  align-items: end;
+  gap: 0.75rem;
+
+  flex: 0 0 auto;
 }
 
-.navbar__badge {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--color-text);
-  font-size: 0.85rem;
-}
+/*
+ * Todos los selectores utilizan la misma
+ * distribución vertical.
+ *
+ * All selectors use the same vertical layout.
+ */
 
 .navbar__unit-selector,
-.navbar__demo-selector {
+.navbar__demo-selector,
+.navbar__meta .language-selector {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+
+  min-width: 0;
+
   color: var(--color-text-soft);
   font-size: 0.85rem;
 }
 
+/*
+ * Se reserva una altura estable para las etiquetas.
+ * A stable height is reserved for labels.
+ */
+
+.navbar__unit-selector > span,
+.navbar__demo-selector > span,
+.navbar__meta .language-selector__label {
+  min-height: 1rem;
+
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+/*
+ * Todos los selectores mantienen la misma altura
+ * y ocupan completamente su columna.
+ *
+ * All selectors maintain the same height
+ * and completely fill their column.
+ */
+
 .navbar__unit-selector select,
-.navbar__demo-selector select {
+.navbar__demo-selector select,
+.navbar__meta .language-selector__select {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-height: 38px;
+
   padding: 0.45rem 0.75rem;
+
   border: 1px solid var(--color-border);
   border-radius: 999px;
+
   background: var(--color-bg-soft);
   color: var(--color-text);
+
+  font-family: inherit;
+  font-size: 0.85rem;
+
+  cursor: pointer;
   outline: none;
+
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -86,14 +182,17 @@
 }
 
 .navbar__unit-selector select:hover,
-.navbar__demo-selector select:hover {
+.navbar__demo-selector select:hover,
+.navbar__meta .language-selector__select:hover {
   border-color: var(--color-primary);
 }
 
 .navbar__unit-selector select:focus,
-.navbar__demo-selector select:focus {
+.navbar__demo-selector select:focus,
+.navbar__meta .language-selector__select:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  box-shadow:
+    0 0 0 3px var(--color-primary-soft);
 }
 
 .navbar__unit-selector select:disabled {
@@ -101,18 +200,53 @@
   cursor: not-allowed;
 }
 
+/*
+ * Mensaje mostrado cuando las unidades
+ * se encuentran bloqueadas.
+ *
+ * Message displayed when units are locked.
+ */
+
 .navbar__unit-help {
+  display: block;
+
+  min-height: 1rem;
+  margin-top: 0.05rem;
+
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
+  line-height: 1.15;
 }
 
+/*
+ * Botón de nuevo proyecto.
+ * New project button.
+ */
+
 .navbar__reset {
+  box-sizing: border-box;
+
+  width: 150px;
+  min-height: 38px;
   padding: 0.45rem 0.75rem;
+
   border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--color-bg-soft), var(--color-bg));
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-bg-soft),
+      var(--color-bg)
+    );
+
   color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+
+  white-space: nowrap;
   cursor: pointer;
+
   transition:
     border-color 0.2s ease,
     color 0.2s ease,
@@ -123,14 +257,95 @@
 .navbar__reset:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
+
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(56, 189, 248, 0.12);
+
+  box-shadow:
+    0 10px 20px rgba(56, 189, 248, 0.12);
 }
 
-@media screen and (max-width: 640px) {
+/*
+ * Indicador de versión.
+ * Version indicator.
+ */
+
+.navbar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  min-width: 66px;
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
+
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/*
+ * En pantallas medianas el Navbar se divide
+ * en dos niveles para conservar espacio.
+ *
+ * On medium screens, the Navbar is divided
+ * into two levels to preserve space.
+ */
+
+@media screen and (max-width: 1180px) {
   .navbar {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .navbar__brand {
+    flex: none;
+    width: 100%;
+  }
+
+  .navbar__meta {
+    grid-template-columns:
+      repeat(3, minmax(150px, 1fr));
+
+    width: 100%;
+  }
+
+  .navbar__reset {
+    width: 100%;
+  }
+
+  .navbar__badge {
+    width: 100%;
+  }
+}
+
+/*
+ * En tablet se utilizan dos columnas.
+ * Tablets use two columns.
+ */
+
+@media screen and (max-width: 760px) {
+  .navbar__meta {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*
+ * En celular cada control ocupa una fila.
+ * On mobile, each control occupies one row.
+ */
+
+@media screen and (max-width: 520px) {
+  .navbar {
+    gap: 1rem;
+    padding: 0.9rem;
   }
 
   .navbar__title {
@@ -142,17 +357,23 @@
   }
 
   .navbar__meta {
-    justify-content: flex-start;
+    grid-template-columns: 1fr;
+  }
+
+  .navbar__unit-selector,
+  .navbar__demo-selector,
+  .navbar__meta .language-selector {
     width: 100%;
   }
 
-  .navbar__demo-selector {
-    width: 100%;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .navbar__demo-selector select {
+  .navbar__reset,
+  .navbar__badge {
     width: 100%;
   }
 }
+
+/* Unidades              → columna fija de 180 px
+Pozos de demostración → columna fija de 220 px
+Idioma                 → columna fija de 145 px
+Nuevo proyecto        → botón fijo de 150 px
+Versión                → ancho estable */

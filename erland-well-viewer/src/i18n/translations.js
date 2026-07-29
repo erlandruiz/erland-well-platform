@@ -1,0 +1,76 @@
+/*
+ * Idiomas disponibles en el Viewer.
+ * Languages available in the Viewer.
+ */
+export const LANGUAGE = {
+  SPANISH: "es",
+  ENGLISH: "en",
+};
+
+/*
+ * Idioma predeterminado de respaldo.
+ * Default fallback language.
+ */
+export const DEFAULT_LANGUAGE =
+  LANGUAGE.SPANISH;
+
+/*
+ * Textos visibles de la aplicación.
+ * Visible application texts.
+ *
+ * Las claves deben mantenerse iguales en ambos idiomas.
+ * Keys must remain identical in both languages.
+ */
+export const TRANSLATIONS = {
+  [LANGUAGE.SPANISH]: {
+    navbar: {
+      subtitle:
+        "Visor de trayectorias de pozos direccionales",
+
+      units: "Unidades",
+
+      unitsLocked:
+        "Las unidades se bloquean después de ingresar estaciones",
+
+      demoWells: "Pozos de demostración",
+
+      loadModel: "Cargar modelo",
+
+      newProject: "Nuevo proyecto",
+
+      language: "Idioma",
+
+      spanish: "Español",
+
+      english: "Inglés",
+    },
+  },
+
+  [LANGUAGE.ENGLISH]: {
+    navbar: {
+      subtitle:
+        "Directional well trajectory viewer",
+
+      units: "Units",
+
+      unitsLocked:
+        "Units are locked after entering survey stations",
+
+      demoWells: "Demo wells",
+
+      loadModel: "Load model",
+
+      newProject: "New project",
+
+      language: "Language",
+
+      spanish: "Spanish",
+
+      english: "English",
+    },
+  },
+};
+
+// i n t e r n a t i o n a l i z a t i o n
+// ^                                     ^
+// i             18 letras               n
