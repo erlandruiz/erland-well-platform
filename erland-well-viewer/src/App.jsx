@@ -6,6 +6,7 @@ import {
 
 import Navbar from "./components/Navbar/Navbar";
 import ViewTabs from "./components/ViewTabs/ViewTabs";
+import { useApiHealth } from "./hooks/useApiHealth";
 
 import PlannedActualInput from "./components/PlannedActualInput/PlannedActualInput";
 import PlannedActualResults from "./components/PlannedActualResults/PlannedActualResults";
@@ -36,8 +37,6 @@ const TRAJECTORY_DISPLAY_MODES = {
   ACTUAL: "actual",
   BOTH: "both",
 };
-
-
 
 /*
  * Carga el proyecto correspondiente a un
@@ -136,8 +135,6 @@ function normalizeSurveysDateTime(surveys) {
   });
 }
 
-
-
 function applyIncrementalDateTimesToDemoSurveys(
   surveys,
   startDateTime,
@@ -206,8 +203,6 @@ function validateIncreasingDateTimes(surveys) {
   return null;
 }
 
-
-
 function calculateTrajectorySafely(
   surveys,
   dlsCourseLength,
@@ -264,6 +259,16 @@ function calculateTrajectorySafely(
 }
 
 function App() {
+  /*
+   * Estado de conexión con Erland Well API.
+   * Connection status with Erland Well API.
+   */
+  const {
+    status: apiStatus,
+    data: apiHealthData,
+    refreshApiHealth,
+  } = useApiHealth();
+
   /*
    * Identificador permanente de esta pestaña
    * o espacio de trabajo.
@@ -517,7 +522,6 @@ function App() {
       getCurrentDateTimeLocal(),
       1,
     );
-    
 
     /*
      * Por ahora cargamos el demo como planned y actual.
@@ -556,6 +560,9 @@ function App() {
         language={language}
         onChangeLanguage={handleChangeLanguage}
         translations={translations.navbar}
+        apiStatus={apiStatus}
+        apiVersion={apiHealthData?.version ?? null}
+        onRetryApiConnection={refreshApiHealth}
         unitSystem={unitSystem}
         onChangeUnitSystem={handleChangeUnitSystem}
         isUnitLocked={isUnitLocked}

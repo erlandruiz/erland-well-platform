@@ -1,3 +1,4 @@
+import ApiStatus from "../ApiStatus/ApiStatus";
 import LanguageSelector from "../LanguageSelector/LanguageSelector";
 
 import "./Navbar.css";
@@ -17,6 +18,10 @@ function Navbar({
   onChangeLanguage,
   translations,
 
+  apiStatus = null,
+  apiVersion = null,
+  onRetryApiConnection,
+
   unitSystem,
   onChangeUnitSystem,
   isUnitLocked,
@@ -29,43 +34,27 @@ function Navbar({
   return (
     <header className="navbar">
       <div className="navbar__brand">
-        <span className="navbar__logo">
-          EW
-        </span>
+        <span className="navbar__logo">EW</span>
 
         <div>
-          <h1 className="navbar__title">
-            Erland Well Viewer
-          </h1>
+          <h1 className="navbar__title">Erland Well Viewer</h1>
 
-          <p className="navbar__subtitle">
-            {translations.subtitle}
-          </p>
+          <p className="navbar__subtitle">{translations.subtitle}</p>
         </div>
       </div>
 
       <div className="navbar__meta">
         <label className="navbar__unit-selector">
-          <span>
-            {translations.units}
-          </span>
+          <span>{translations.units}</span>
 
           <select
             value={unitSystem}
             disabled={isUnitLocked}
-            onChange={(event) =>
-              onChangeUnitSystem(
-                event.target.value,
-              )
-            }
+            onChange={(event) => onChangeUnitSystem(event.target.value)}
           >
-            <option value="feet">
-              Feet / ft
-            </option>
+            <option value="feet">Feet / ft</option>
 
-            <option value="meters">
-              Meters / m
-            </option>
+            <option value="meters">Meters / m</option>
           </select>
 
           {isUnitLocked && (
@@ -76,16 +65,12 @@ function Navbar({
         </label>
 
         <label className="navbar__demo-selector">
-          <span>
-            {translations.demoWells}
-          </span>
+          <span>{translations.demoWells}</span>
 
           <select
             defaultValue=""
             onChange={(event) => {
-              onLoadDemoWell(
-                event.target.value,
-              );
+              onLoadDemoWell(event.target.value);
 
               /*
                * Reinicia el selector después
@@ -102,10 +87,7 @@ function Navbar({
             </option>
 
             {demoWells.map((demoWell) => (
-              <option
-                key={demoWell.id}
-                value={demoWell.id}
-              >
+              <option key={demoWell.id} value={demoWell.id}>
                 {demoWell.name}
               </option>
             ))}
@@ -114,9 +96,7 @@ function Navbar({
 
         <LanguageSelector
           language={language}
-          onChangeLanguage={
-            onChangeLanguage
-          }
+          onChangeLanguage={onChangeLanguage}
           translations={translations}
         />
 
@@ -128,9 +108,16 @@ function Navbar({
           {translations.newProject}
         </button>
 
-        <span className="navbar__badge">
-          v0.5.0
-        </span>
+        {apiStatus && (
+          <ApiStatus
+            status={apiStatus}
+            version={apiVersion}
+            onRetry={onRetryApiConnection}
+            translations={translations}
+          />
+        )}
+
+        <span className="navbar__badge">v0.5.0</span>
       </div>
     </header>
   );

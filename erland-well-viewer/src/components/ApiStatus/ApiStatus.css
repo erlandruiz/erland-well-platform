@@ -1,0 +1,258 @@
+/*
+ * Indicador de conexión con Erland Well API.
+ * Erland Well API connection indicator.
+ */
+
+.api-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+
+  box-sizing: border-box;
+
+  min-width: 160px;
+  min-height: 38px;
+  padding: 0.4rem 0.65rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-bg-soft),
+      var(--color-bg)
+    );
+
+  color: var(--color-text);
+
+  font-size: 0.78rem;
+  line-height: 1.1;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/*
+ * Círculo que representa visualmente
+ * el estado actual de la API.
+ *
+ * Circle that visually represents
+ * the current API status.
+ */
+
+.api-status__indicator {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+
+  border-radius: 50%;
+
+  background: var(--color-muted);
+  box-shadow:
+    0 0 0 3px
+    rgba(148, 163, 184, 0.14);
+}
+
+/*
+ * Contenedor del texto y la versión.
+ * Text and version container.
+ */
+
+.api-status__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.12rem;
+
+  min-width: 0;
+}
+
+.api-status__label {
+  overflow: hidden;
+
+  color: var(--color-text-soft);
+
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.api-status__version {
+  color: var(--color-muted);
+  font-size: 0.66rem;
+  white-space: nowrap;
+}
+
+/*
+ * Estado: comprobando conexión.
+ * Status: checking connection.
+ */
+
+.api-status--checking {
+  border-color: var(--color-border);
+}
+
+.api-status--checking
+.api-status__indicator {
+  background: var(--color-warning);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(249, 115, 22, 0.16);
+
+  animation:
+    api-status-pulse 1.25s ease-in-out
+    infinite;
+}
+
+/*
+ * Estado: API conectada.
+ * Status: API connected.
+ */
+
+.api-status--online {
+  border-color:
+    rgba(34, 197, 94, 0.45);
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(34, 197, 94, 0.08),
+      var(--color-bg)
+    );
+}
+
+.api-status--online
+.api-status__indicator {
+  background: var(--color-success);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(34, 197, 94, 0.16);
+}
+
+/*
+ * Estado: API desconectada.
+ * Status: API disconnected.
+ */
+
+.api-status--offline {
+  border-color:
+    rgba(239, 68, 68, 0.5);
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(239, 68, 68, 0.08),
+      var(--color-bg)
+    );
+}
+
+.api-status--offline
+.api-status__indicator {
+  background: var(--color-danger);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(239, 68, 68, 0.16);
+}
+
+/*
+ * Botón para volver a comprobar
+ * la conexión con la API.
+ *
+ * Button used to check
+ * the API connection again.
+ */
+
+.api-status__retry {
+  display: grid;
+  place-items: center;
+
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  padding: 0;
+
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--color-text-soft);
+
+  font-size: 1rem;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.api-status__retry:hover {
+  border-color: var(--color-primary);
+
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+
+  transform: rotate(45deg);
+}
+
+.api-status__retry:focus-visible {
+  outline: none;
+
+  border-color: var(--color-primary);
+
+  box-shadow:
+    0 0 0 3px
+    var(--color-primary-soft);
+}
+
+/*
+ * Animación utilizada mientras se
+ * comprueba el endpoint /health.
+ *
+ * Animation used while checking
+ * the /health endpoint.
+ */
+
+@keyframes api-status-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/*
+ * Respeta la preferencia del usuario
+ * para reducir animaciones.
+ *
+ * Respects the user's preference
+ * for reduced motion.
+ */
+
+@media (
+  prefers-reduced-motion:
+  reduce
+) {
+  .api-status--checking
+  .api-status__indicator {
+    animation: none;
+  }
+
+  .api-status__retry {
+    transition: none;
+  }
+}

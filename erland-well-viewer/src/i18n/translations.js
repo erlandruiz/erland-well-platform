@@ -11,8 +11,7 @@ export const LANGUAGE = {
  * Idioma predeterminado de respaldo.
  * Default fallback language.
  */
-export const DEFAULT_LANGUAGE =
-  LANGUAGE.SPANISH;
+export const DEFAULT_LANGUAGE = LANGUAGE.SPANISH;
 
 /*
  * Textos visibles de la aplicación.
@@ -24,13 +23,11 @@ export const DEFAULT_LANGUAGE =
 export const TRANSLATIONS = {
   [LANGUAGE.SPANISH]: {
     navbar: {
-      subtitle:
-        "Visor de trayectorias de pozos direccionales",
+      subtitle: "Visor de trayectorias de pozos direccionales",
 
       units: "Unidades",
 
-      unitsLocked:
-        "Las unidades se bloquean después de ingresar estaciones",
+      unitsLocked: "Las unidades se bloquean después de ingresar estaciones",
 
       demoWells: "Pozos de demostración",
 
@@ -43,18 +40,23 @@ export const TRANSLATIONS = {
       spanish: "Español",
 
       english: "Inglés",
+      apiChecking: "Comprobando API",
+
+      apiOnline: "API conectada",
+
+      apiOffline: "API desconectada",
+
+      retryApiConnection: "Volver a comprobar la conexión",
     },
   },
 
   [LANGUAGE.ENGLISH]: {
     navbar: {
-      subtitle:
-        "Directional well trajectory viewer",
+      subtitle: "Directional well trajectory viewer",
 
       units: "Units",
 
-      unitsLocked:
-        "Units are locked after entering survey stations",
+      unitsLocked: "Units are locked after entering survey stations",
 
       demoWells: "Demo wells",
 
@@ -67,6 +69,13 @@ export const TRANSLATIONS = {
       spanish: "Spanish",
 
       english: "English",
+      apiChecking: "Checking API",
+
+      apiOnline: "API connected",
+
+      apiOffline: "API disconnected",
+
+      retryApiConnection: "Check the connection again",
     },
   },
 };
