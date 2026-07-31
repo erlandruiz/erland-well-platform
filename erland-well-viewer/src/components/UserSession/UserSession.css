@@ -1,0 +1,223 @@
+/*
+ * Información del usuario autenticado.
+ * Authenticated user information.
+ */
+
+.user-session {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+
+  /*
+   * Puede reducirse sin salirse
+   * del Navbar o de la pantalla.
+   *
+   * It can shrink without overflowing
+   * the Navbar or the viewport.
+   */
+  width: min(100%, 340px);
+  min-width: 0;
+  min-height: 44px;
+  flex: 0 1 340px;
+
+  box-sizing: border-box;
+  padding: 0.35rem 0.45rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-bg-soft),
+      var(--color-bg)
+    );
+}
+/*
+ * Avatar creado con la inicial
+ * del nombre del usuario.
+ *
+ * Avatar created from the first
+ * letter of the user's name.
+ */
+
+.user-session__avatar {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/*
+ * Nombre, correo y etiqueta
+ * de la sesión.
+ *
+ * Session label, name,
+ * and email address.
+ */
+
+.user-session__identity {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  /*
+   * Permite que el nombre y el correo
+   * se reduzcan con puntos suspensivos.
+   *
+   * Allows the name and email to shrink
+   * using an ellipsis.
+   */
+  min-width: 0;
+  max-width: 220px;
+}
+.user-session__label {
+  overflow: hidden;
+
+  color: var(--color-muted);
+
+  font-size: 0.62rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.user-session__name {
+  overflow: hidden;
+
+  color: var(--color-text);
+
+  font-size: 0.76rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.user-session__email {
+  overflow: hidden;
+
+  color: var(--color-text-soft);
+
+  font-size: 0.65rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * Botón para cerrar la sesión.
+ * Sign-out button.
+ */
+
+.user-session__sign-out {
+  min-height: 32px;
+  padding: 0.4rem 0.65rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+
+  background: transparent;
+  color: var(--color-text-soft);
+
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.user-session__sign-out:hover:not(:disabled) {
+  border-color: var(--color-danger);
+
+  background:
+    rgba(239, 68, 68, 0.08);
+
+  color: var(--color-danger);
+
+  transform:
+    translateY(-1px);
+}
+
+.user-session__sign-out:focus-visible {
+  outline: none;
+
+  border-color: var(--color-danger);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(239, 68, 68, 0.14);
+}
+
+.user-session__sign-out:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+/*
+ * Ajustes cuando la barra superior
+ * dispone de poco espacio.
+ *
+ * Adjustments when the navigation bar
+ * has limited available space.
+ */
+
+@media screen and (max-width: 900px) {
+  .user-session {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .user-session__identity {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .user-session {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .user-session__identity {
+    width: calc(100% - 48px);
+  }
+
+  .user-session__sign-out {
+    width: 100%;
+  }
+}
+
+/*
+ * Respeta la reducción de movimiento.
+ * Respects reduced-motion preferences.
+ */
+
+@media (
+  prefers-reduced-motion:
+  reduce
+) {
+  .user-session__sign-out {
+    transition: none;
+  }
+}

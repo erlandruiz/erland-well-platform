@@ -1,6 +1,8 @@
 import ApiStatus from "../ApiStatus/ApiStatus";
 import LanguageSelector from "../LanguageSelector/LanguageSelector";
 
+import UserSession from "../UserSession/UserSession";
+
 import "./Navbar.css";
 
 /*
@@ -21,6 +23,11 @@ function Navbar({
   apiStatus = null,
   apiVersion = null,
   onRetryApiConnection,
+
+  authUser,
+  authStatus,
+  onSignOut,
+  authTranslations,
 
   unitSystem,
   onChangeUnitSystem,
@@ -114,6 +121,15 @@ function Navbar({
             version={apiVersion}
             onRetry={onRetryApiConnection}
             translations={translations}
+          />
+        )}
+
+        {authUser && (
+          <UserSession
+            user={authUser}
+            status={authStatus}
+            onSignOut={onSignOut}
+            translations={authTranslations}
           />
         )}
 

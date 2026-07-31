@@ -48,6 +48,37 @@ export const TRANSLATIONS = {
 
       retryApiConnection: "Volver a comprobar la conexión",
     },
+    auth: {
+      title: "Iniciar sesión",
+
+      subtitle: "Accede a Erland Well Viewer con tu cuenta.",
+
+      email: "Correo electrónico",
+
+      emailPlaceholder: "usuario@empresa.com",
+
+      password: "Contraseña",
+
+      passwordPlaceholder: "Ingresa tu contraseña",
+
+      signIn: "Iniciar sesión",
+
+      signingIn: "Iniciando sesión...",
+
+      restoringSession: "Comprobando sesión...",
+
+      signedInAs: "Sesión iniciada como",
+
+      signOut: "Cerrar sesión",
+
+      signingOut: "Cerrando sesión...",
+
+      invalidCredentials: "El correo o la contraseña son incorrectos.",
+
+      connectionError: "No se pudo conectar con Erland Well API.",
+
+      unexpectedError: "No fue posible iniciar sesión. Inténtalo nuevamente.",
+    },
   },
 
   [LANGUAGE.ENGLISH]: {
@@ -76,6 +107,37 @@ export const TRANSLATIONS = {
       apiOffline: "API disconnected",
 
       retryApiConnection: "Check the connection again",
+    },
+    auth: {
+      title: "Sign in",
+
+      subtitle: "Access Erland Well Viewer with your account.",
+
+      email: "Email address",
+
+      emailPlaceholder: "user@company.com",
+
+      password: "Password",
+
+      passwordPlaceholder: "Enter your password",
+
+      signIn: "Sign in",
+
+      signingIn: "Signing in...",
+
+      restoringSession: "Checking session...",
+
+      signedInAs: "Signed in as",
+
+      signOut: "Sign out",
+
+      signingOut: "Signing out...",
+
+      invalidCredentials: "The email or password is incorrect.",
+
+      connectionError: "Unable to connect to Erland Well API.",
+
+      unexpectedError: "Unable to sign in. Please try again.",
     },
   },
 };

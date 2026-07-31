@@ -9,6 +9,18 @@
   color: var(--color-text);
 }
 
+/*
+ * Centra la pantalla de autenticación.
+ * Centers the authentication screen.
+ */
+
+.app--authentication {
+  display: grid;
+  place-items: center;
+
+  box-sizing: border-box;
+}
+
 .app__error {
   margin-top: 1rem;
   padding: 1rem;

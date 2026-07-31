@@ -5,8 +5,10 @@ import {
 } from "erland-well-core";
 
 import Navbar from "./components/Navbar/Navbar";
+import LoginForm from "./components/LoginForm/LoginForm";
 import ViewTabs from "./components/ViewTabs/ViewTabs";
 import { useApiHealth } from "./hooks/useApiHealth";
+import { useAuthSession } from "./hooks/useAuthSession";
 
 import PlannedActualInput from "./components/PlannedActualInput/PlannedActualInput";
 import PlannedActualResults from "./components/PlannedActualResults/PlannedActualResults";
@@ -268,6 +270,19 @@ function App() {
     data: apiHealthData,
     refreshApiHealth,
   } = useApiHealth();
+
+  /*
+   * Estado de autenticación del usuario.
+   * User authentication state.
+   */
+  const {
+    status: authStatus,
+    user: authUser,
+    error: authError,
+    isAuthenticated,
+    signIn,
+    signOut,
+  } = useAuthSession();
 
   /*
    * Identificador permanente de esta pestaña
@@ -554,6 +569,26 @@ function App() {
     setActiveView("plan");
   }
 
+  /*
+   * El Viewer técnico solamente se muestra
+   * cuando existe una sesión autenticada.
+   *
+   * The technical Viewer is displayed only
+   * when an authenticated session exists.
+   */
+  if (!isAuthenticated) {
+    return (
+      <main className="app app--authentication">
+        <LoginForm
+          status={authStatus}
+          error={authError}
+          onSignIn={signIn}
+          translations={translations.auth}
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="app">
       <Navbar
@@ -563,6 +598,10 @@ function App() {
         apiStatus={apiStatus}
         apiVersion={apiHealthData?.version ?? null}
         onRetryApiConnection={refreshApiHealth}
+        authUser={authUser}
+        authStatus={authStatus}
+        onSignOut={signOut}
+        authTranslations={translations.auth}
         unitSystem={unitSystem}
         onChangeUnitSystem={handleChangeUnitSystem}
         isUnitLocked={isUnitLocked}

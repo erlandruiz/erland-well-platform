@@ -98,17 +98,77 @@
 
 .navbar__meta {
   display: grid;
+
+  /*
+   * El Navbar contiene actualmente siete
+   * controles independientes.
+   *
+   * The Navbar currently contains seven
+   * independent controls.
+   */
   grid-template-columns:
     180px
     220px
     145px
     150px
-    auto;
+    160px
+    minmax(280px, 340px)
+    66px;
+
+  grid-template-areas:
+    "units demo language reset api user version";
+
   align-items: end;
   gap: 0.75rem;
 
+  min-width: 0;
   flex: 0 0 auto;
 }
+
+/*
+ * Permite que cada elemento de la cuadrícula
+ * pueda reducir su ancho correctamente.
+ *
+ * Allows every grid item to shrink correctly.
+ */
+
+.navbar__meta > * {
+  min-width: 0;
+}
+.navbar__unit-selector {
+  grid-area: units;
+}
+
+.navbar__demo-selector {
+  grid-area: demo;
+}
+
+.navbar__meta .language-selector {
+  grid-area: language;
+}
+
+.navbar__reset {
+  grid-area: reset;
+}
+
+.navbar__meta .api-status {
+  grid-area: api;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.navbar__meta .user-session {
+  grid-area: user;
+
+  width: 100%;
+  max-width: none;
+}
+
+.navbar__badge {
+  grid-area: version;
+}
+
 
 /*
  * Todos los selectores utilizan la misma
@@ -298,7 +358,17 @@
  * into two levels to preserve space.
  */
 
-@media screen and (max-width: 1180px) {
+/*
+ * Cuando los siete controles ya no caben
+ * junto a la marca, el Navbar utiliza
+ * dos niveles.
+ *
+ * When the seven controls no longer fit
+ * beside the brand, the Navbar uses
+ * two levels.
+ */
+
+@media screen and (max-width: 1680px) {
   .navbar {
     align-items: flex-start;
     flex-direction: column;
@@ -311,29 +381,43 @@
 
   .navbar__meta {
     grid-template-columns:
-      repeat(3, minmax(150px, 1fr));
+      repeat(4, minmax(0, 1fr));
+
+    grid-template-areas:
+      "units demo language reset"
+      "api user user version";
 
     width: 100%;
   }
 
-  .navbar__reset {
-    width: 100%;
-  }
-
+  .navbar__reset,
   .navbar__badge {
     width: 100%;
   }
 }
-
 /*
- * En tablet se utilizan dos columnas.
- * Tablets use two columns.
+ * En tablet se utilizan dos columnas
+ * y la sesión ocupa una fila completa.
+ *
+ * Tablets use two columns and the
+ * user session occupies a complete row.
  */
 
-@media screen and (max-width: 760px) {
+@media screen and (max-width: 900px) {
   .navbar__meta {
     grid-template-columns:
       repeat(2, minmax(0, 1fr));
+
+    grid-template-areas:
+      "units demo"
+      "language reset"
+      "api version"
+      "user user";
+  }
+
+  .navbar__meta .user-session {
+    width: 100%;
+    max-width: 100%;
   }
 }
 
@@ -357,8 +441,18 @@
   }
 
   .navbar__meta {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns:
+    minmax(0, 1fr);
+
+  grid-template-areas:
+    "units"
+    "demo"
+    "language"
+    "reset"
+    "api"
+    "user"
+    "version";
+}
 
   .navbar__unit-selector,
   .navbar__demo-selector,
