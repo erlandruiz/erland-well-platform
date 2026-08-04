@@ -5,21 +5,17 @@ import helmet from "helmet";
 
 import { env } from "./config/env.js";
 
-import {
-  errorHandler,
-} from "./middleware/error.middleware.js";
+import { errorHandler } from "./middleware/error.middleware.js";
 
-import {
-  notFoundHandler,
-} from "./middleware/notFound.middleware.js";
+import { notFoundHandler } from "./middleware/notFound.middleware.js";
 
 import healthRouter from "./modules/health/health.routes.js";
 
 import authRouter from "./modules/auth/auth.routes.js";
 import invitationRouter from "./modules/invitations/invitation.routes.js";
+import workspaceRouter from "./modules/workspaces/workspace.routes.js";
 
-
-import { swaggerUiServe,swaggerUiSetup } from "./config/swagger.js";
+import { swaggerUiServe, swaggerUiSetup } from "./config/swagger.js";
 /*
  * Crea la aplicación principal de Express.
  * Creates the main Express application.
@@ -35,18 +31,12 @@ const app = express();
  */
 app.disable("x-powered-by");
 
-
 /*
  * Documentación interactiva de la API.
  *
  * Interactive API documentation.
  */
-app.use(
-  "/docs",
-  ...swaggerUiServe,
-  swaggerUiSetup,
-);
-
+app.use("/docs", ...swaggerUiServe, swaggerUiSetup);
 
 /*
  * Agrega cabeceras HTTP de seguridad.
@@ -62,10 +52,7 @@ app.use(helmet());
  * Dynamically checks the origin
  * of each incoming request.
  */
-function validateCorsOrigin(
-  requestOrigin,
-  callback,
-) {
+function validateCorsOrigin(requestOrigin, callback) {
   /*
    * Las solicitudes sin Origin pueden provenir
    * de Supertest, Postman u otros servidores.
@@ -108,8 +95,6 @@ app.use(
   }),
 );
 
-
-
 /*
  * Permite que la API reciba cuerpos JSON.
  * Allows the API to receive JSON request bodies.
@@ -150,10 +135,7 @@ app.use(healthRouter);
  *
  * Authentication module routes.
  */
-app.use(
-  "/api/auth",
-  authRouter,
-);
+app.use("/api/auth", authRouter);
 
 /*
  * Endpoints protegidos para administrar
@@ -170,12 +152,16 @@ app.use(
  * Protected endpoints for managing
  * user invitations.
  */
-app.use(
-  "/api/invitations",
-  invitationRouter,
-);
+app.use("/api/invitations", invitationRouter);
 
-
+/*
+ * Endpoints protegidos para administrar
+ * los Workspaces técnicos del Viewer.
+ *
+ * Protected endpoints for managing
+ * the Viewer's technical Workspaces.
+ */
+app.use("/api/workspaces", workspaceRouter);
 
 app.use(notFoundHandler);
 

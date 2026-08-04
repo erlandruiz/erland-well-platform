@@ -19,6 +19,11 @@ tags:
   - name: Invitations
     description: Company user invitation management.
 
+  - name: Workspaces
+    description: >
+      Company Workspace creation, persistence,
+      retrieval, and updating.
+
 paths:
   /health:
     get:
@@ -378,8 +383,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-    
-
   /api/invitations/inspect:
     post:
       tags:
@@ -595,6 +598,715 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+                
+  /api/workspaces:
+    get:
+      tags:
+        - Workspaces
+
+      summary: List company Workspaces
+
+      description: >
+        Returns the active Workspaces belonging to the
+        authenticated user's company. Soft-deleted
+        Workspaces are excluded. Results are ordered
+        by updatedAt from newest to oldest. Owners,
+        engineers, and viewers may use this endpoint.
+
+      operationId: listWorkspaces
+
+      security:
+        - bearerAuth: []
+
+      responses:
+        "200":
+          description: Workspaces retrieved successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListWorkspacesResponse"
+
+              example:
+                status: success
+
+                data:
+                  workspaces:
+                    - id: 6a67e2433a9141c03ec6e8ff
+                      name: Talara ER-102
+                      companyId: 6a658e1f71ca0a2fee78c7d8
+                      createdBy: 6a658e2071ca0a2fee78c7d9
+                      updatedBy: 6a658e2071ca0a2fee78c7d9
+                      schemaVersion: 1
+                      coreVersion: 0.5.0
+
+                      viewerState:
+                        unitSystem: feet
+
+                        plannedSurveys:
+                          - md: 1000
+                            inc: 10
+                            azi: 90
+                            dateTime: "2026-07-30T15:30:00"
+
+                        actualSurveys:
+                          - md: 1000
+                            inc: 10
+                            azi: 90
+                            dateTime: "2026-07-30T15:30:10"
+
+                        verticalSectionDirection: 350
+                        trajectoryDisplayMode: both
+
+                      createdAt: "2026-08-03T20:00:00.000Z"
+                      updatedAt: "2026-08-03T20:30:00.000Z"
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authenticationRequired:
+                  summary: Access Token is missing
+
+                  value:
+                    status: error
+                    code: AUTHENTICATION_REQUIRED
+                    message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user does not have a valid
+            company membership or is not authorized to
+            access this resource.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to list Workspaces.
+
+                authorizationDenied:
+                  summary: User role is not authorized
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+    post:
+      tags:
+        - Workspaces
+
+      summary: Create a company Workspace
+
+      description: >
+        Creates and persists a Workspace for the authenticated
+        company. This endpoint is restricted to owners and
+        engineers. The companyId, createdBy, updatedBy,
+        schemaVersion, and coreVersion fields are controlled
+        by the backend and cannot be supplied in the request
+        body. The Vertical Section Direction is normalized
+        before persistence.
+
+      operationId: createWorkspace
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceRequest"
+
+            example:
+              name: Talara ER-102
+
+              viewerState:
+                unitSystem: feet
+
+                plannedSurveys:
+                  - md: 1000
+                    inc: 10
+                    azi: 90
+                    dateTime: "2026-07-30T15:30:00"
+
+                  - md: 1010
+                    inc: 11
+                    azi: 91
+                    dateTime: "2026-07-30T15:31:00"
+
+                actualSurveys:
+                  - md: 1000
+                    inc: 10
+                    azi: 90
+                    dateTime: "2026-07-30T15:30:10"
+
+                  - md: 1008
+                    inc: 10.8
+                    azi: 90.7
+                    dateTime: "2026-07-30T15:31:10"
+
+                verticalSectionDirection: -10
+                trajectoryDisplayMode: both
+
+      responses:
+        "201":
+          description: >
+            Workspace created successfully. A supplied
+            Vertical Section Direction of -10 is returned
+            normalized as 350.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateWorkspaceResponse"
+
+              example:
+                status: success
+
+                data:
+                  workspace:
+                    id: 6a67e2433a9141c03ec6e8ff
+                    name: Talara ER-102
+                    companyId: 6a658e1f71ca0a2fee78c7d8
+                    createdBy: 6a658e2071ca0a2fee78c7d9
+                    updatedBy: 6a658e2071ca0a2fee78c7d9
+                    schemaVersion: 1
+                    coreVersion: 0.5.0
+
+                    viewerState:
+                      unitSystem: feet
+
+                      plannedSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:00"
+
+                        - md: 1010
+                          inc: 11
+                          azi: 91
+                          dateTime: "2026-07-30T15:31:00"
+
+                      actualSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:10"
+
+                        - md: 1008
+                          inc: 10.8
+                          azi: 90.7
+                          dateTime: "2026-07-30T15:31:10"
+
+                      verticalSectionDirection: 350
+                      trajectoryDisplayMode: both
+
+                    createdAt: "2026-08-03T20:00:00.000Z"
+                    updatedAt: "2026-08-03T20:00:00.000Z"
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authenticationRequired:
+                  summary: Access Token is missing
+
+                  value:
+                    status: error
+                    code: AUTHENTICATION_REQUIRED
+                    message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user is a viewer, does not
+            have permission to create Workspaces, or does
+            not have a valid company membership.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authorizationDenied:
+                  summary: Viewer cannot create Workspaces
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to create a Workspace.
+
+        "422":
+          description: >
+            The request body contains invalid Workspace
+            data, unknown properties, calculated trajectory
+            fields, or non-increasing survey values.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                invalidWorkspaceData:
+                  summary: Survey data is invalid
+
+                  value:
+                    status: error
+                    code: VALIDATION_ERROR
+                    message: The request body contains invalid data.
+
+  /api/workspaces/{workspaceId}:
+    get:
+      tags:
+        - Workspaces
+
+      summary: Retrieve a Workspace by ID
+
+      description: >
+        Returns one active Workspace belonging to the
+        authenticated user's company. Owners, engineers,
+        and viewers may use this endpoint. A Workspace
+        belonging to another company, a soft-deleted
+        Workspace, and a nonexistent Workspace all produce
+        the same HTTP 404 response to prevent information
+        disclosure.
+
+      operationId: getWorkspaceById
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+
+          description: >
+            MongoDB identifier of the Workspace
+            to retrieve.
+
+          schema:
+            type: string
+            minLength: 24
+            maxLength: 24
+            pattern: "^[A-Fa-f0-9]{24}$"
+
+          example: 6a716cc82d69c4f7546134d2
+
+      responses:
+        "200":
+          description: Workspace retrieved successfully.
+
+          content:
+            application/json:
+              schema:
+                type: object
+
+                additionalProperties: false
+
+                required:
+                  - status
+                  - data
+
+                properties:
+                  status:
+                    type: string
+
+                    enum:
+                      - success
+
+                  data:
+                    type: object
+
+                    additionalProperties: false
+
+                    required:
+                      - workspace
+
+                    properties:
+                      workspace:
+                        $ref: "#/components/schemas/PublicWorkspace"
+
+              example:
+                status: success
+
+                data:
+                  workspace:
+                    id: 6a716cc82d69c4f7546134d2
+                    name: Talara ER-102
+                    companyId: 6a658e1f71ca0a2fee78c7d8
+                    createdBy: 6a658e2071ca0a2fee78c7d9
+                    updatedBy: 6a658e2071ca0a2fee78c7d9
+                    schemaVersion: 1
+                    coreVersion: 0.5.0
+
+                    viewerState:
+                      unitSystem: feet
+
+                      plannedSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:00"
+
+                        - md: 1010
+                          inc: 11
+                          azi: 91
+                          dateTime: "2026-07-30T15:31:00"
+
+                      actualSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:10"
+
+                        - md: 1008
+                          inc: 10.8
+                          azi: 90.7
+                          dateTime: "2026-07-30T15:31:10"
+
+                      verticalSectionDirection: 350
+                      trajectoryDisplayMode: both
+
+                    createdAt: "2026-08-04T04:38:32.281Z"
+                    updatedAt: "2026-08-04T04:38:32.281Z"
+
+        "400":
+          description: >
+            The supplied Workspace identifier is missing
+            or does not have a valid MongoDB ObjectId format.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: INVALID_WORKSPACE_ID
+                message: A valid Workspace identifier is required.
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: AUTHENTICATION_REQUIRED
+                message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user does not have a valid
+            company membership or is not authorized to
+            access this resource.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to retrieve a Workspace.
+
+                authorizationDenied:
+                  summary: User role is not authorized
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+        "404":
+          description: >
+            The Workspace does not exist, belongs to another
+            company, or has been soft-deleted.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: WORKSPACE_NOT_FOUND
+                message: The Workspace was not found.
+
+    patch:
+      tags:
+        - Workspaces
+
+      summary: Update a Workspace by ID
+
+      description: >
+        Partially updates one active Workspace belonging to
+        the authenticated user's company. Only owners and
+        engineers may use this endpoint. The request must
+        contain name, viewerState, or both. When viewerState
+        is supplied, its complete technical state is required.
+        Backend-controlled fields cannot be supplied.
+
+      operationId: updateWorkspace
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+
+          description: >
+            MongoDB identifier of the Workspace
+            to update.
+
+          schema:
+            type: string
+            minLength: 24
+            maxLength: 24
+            pattern: "^[A-Fa-f0-9]{24}$"
+
+          example: 6a716cc82d69c4f7546134d2
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkspaceRequest"
+
+            examples:
+              updateName:
+                summary: Update only the Workspace name
+
+                value:
+                  name: Talara ER-102 Updated
+
+              updateViewerState:
+                summary: Update the complete Viewer state
+
+                value:
+                  viewerState:
+                    unitSystem: feet
+
+                    plannedSurveys:
+                      - md: 1000
+                        inc: 10
+                        azi: 90
+                        dateTime: "2026-07-30T15:30:00"
+
+                      - md: 1010
+                        inc: 11
+                        azi: 91
+                        dateTime: "2026-07-30T15:31:00"
+
+                    actualSurveys:
+                      - md: 1000
+                        inc: 10
+                        azi: 90
+                        dateTime: "2026-07-30T15:30:10"
+
+                      - md: 1008
+                        inc: 10.8
+                        azi: 90.7
+                        dateTime: "2026-07-30T15:31:10"
+
+                    verticalSectionDirection: -10
+                    trajectoryDisplayMode: both
+
+      responses:
+        "200":
+          description: >
+            Workspace updated successfully. A supplied
+            Vertical Section Direction of -10 is returned
+            normalized as 350.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateWorkspaceResponse"
+
+              example:
+                status: success
+
+                data:
+                  workspace:
+                    id: 6a716cc82d69c4f7546134d2
+                    name: Talara ER-102 Updated
+                    companyId: 6a658e1f71ca0a2fee78c7d8
+                    createdBy: 6a658e2071ca0a2fee78c7d9
+                    updatedBy: 6a658e2071ca0a2fee78c7da
+                    schemaVersion: 1
+                    coreVersion: 0.5.0
+
+                    viewerState:
+                      unitSystem: feet
+
+                      plannedSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:00"
+
+                        - md: 1010
+                          inc: 11
+                          azi: 91
+                          dateTime: "2026-07-30T15:31:00"
+
+                      actualSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:10"
+
+                        - md: 1008
+                          inc: 10.8
+                          azi: 90.7
+                          dateTime: "2026-07-30T15:31:10"
+
+                      verticalSectionDirection: 350
+                      trajectoryDisplayMode: both
+
+                    createdAt: "2026-08-04T04:38:32.281Z"
+                    updatedAt: "2026-08-04T15:30:00.000Z"
+
+        "400":
+          description: >
+            The supplied Workspace identifier is missing
+            or does not have a valid MongoDB ObjectId format.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: INVALID_WORKSPACE_ID
+                message: A valid Workspace identifier is required.
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: AUTHENTICATION_REQUIRED
+                message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user is a viewer, does not have
+            permission to update Workspaces, or does not have
+            a valid company membership.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authorizationDenied:
+                  summary: Viewer cannot update Workspaces
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to update a Workspace.
+
+        "404":
+          description: >
+            The Workspace does not exist, belongs to another
+            company, or has been soft-deleted.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: WORKSPACE_NOT_FOUND
+                message: The Workspace was not found.
+
+        "422":
+          description: >
+            The request body is empty, contains unknown or
+            backend-controlled fields, contains an incomplete
+            Viewer state, or contains invalid survey data.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: VALIDATION_ERROR
+                message: The request body contains invalid data.
+
 
 components:
   securitySchemes:
@@ -753,7 +1465,7 @@ components:
         message:
           type: string
           example: A valid access token is required.
-    
+
     RefreshTokenResponse:
       type: object
 
@@ -1203,3 +1915,484 @@ components:
 
               items:
                 $ref: "#/components/schemas/PublicInvitation"
+
+    WorkspaceSurveyStation:
+      type: object
+
+      additionalProperties: false
+
+      description: >
+        Directional survey station stored by the Viewer.
+        Calculated trajectory fields such as TVD, North,
+        East, Vertical Section, and Dogleg Severity are
+        not persisted.
+
+      required:
+        - md
+        - inc
+        - azi
+        - dateTime
+
+      properties:
+        md:
+          type: number
+          format: double
+          minimum: 0
+
+          description: >
+            Measured Depth. Values inside each survey
+            collection must be strictly increasing.
+
+          example: 1000
+
+        inc:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 180
+
+          description: Inclination expressed in degrees.
+
+          example: 10
+
+        azi:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 360
+          exclusiveMaximum: true
+
+          description: >
+            Azimuth expressed in degrees and normalized
+            to the range from 0 inclusive to 360 exclusive.
+
+          example: 90
+
+        dateTime:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?$'
+
+          description: >
+            Local survey date and time without a timezone.
+            Seconds are required and one to three
+            millisecond digits are optional. Values inside
+            each survey collection must be strictly
+            increasing.
+
+          example: "2026-07-30T15:30:00.400"
+
+    WorkspaceViewerState:
+      type: object
+
+      additionalProperties: false
+
+      description: >
+        Persistent state required to restore the
+        Erland Well Viewer.
+
+      required:
+        - unitSystem
+        - plannedSurveys
+        - actualSurveys
+        - verticalSectionDirection
+        - trajectoryDisplayMode
+
+      properties:
+        unitSystem:
+          type: string
+
+          enum:
+            - feet
+            - meters
+
+          description: >
+            Unit system displayed by the Viewer.
+            The backend maps feet to the Core API
+            unit system and meters to the Core SI
+            unit system.
+
+          example: feet
+
+        plannedSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Planned directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        actualSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Actual directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        verticalSectionDirection:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 360
+          exclusiveMaximum: true
+
+          description: >
+            Vertical Section Direction expressed in
+            degrees and normalized by the API to the
+            range from 0 inclusive to 360 exclusive.
+
+          example: 90
+
+        trajectoryDisplayMode:
+          type: string
+
+          enum:
+            - planned
+            - actual
+            - both
+
+          description: >
+            Determines which trajectories are displayed
+            by the Viewer.
+
+          example: both
+
+    CreateWorkspaceViewerState:
+      type: object
+
+      additionalProperties: false
+
+      description: >
+        Viewer state accepted when creating a Workspace.
+        The API normalizes the Vertical Section Direction
+        before persistence.
+
+      required:
+        - unitSystem
+        - plannedSurveys
+        - actualSurveys
+        - verticalSectionDirection
+        - trajectoryDisplayMode
+
+      properties:
+        unitSystem:
+          type: string
+
+          enum:
+            - feet
+            - meters
+
+          description: >
+            Unit system displayed by the Viewer.
+            The backend maps feet to the Core API
+            unit system and meters to the Core SI
+            unit system.
+
+          example: feet
+
+        plannedSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Planned directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        actualSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Actual directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        verticalSectionDirection:
+          type: number
+          format: double
+
+          description: >
+            Vertical Section Direction expressed in degrees.
+            Any finite JSON number is accepted. The API
+            normalizes it to the range from 0 inclusive
+            to 360 exclusive before persistence.
+
+          example: -10
+
+        trajectoryDisplayMode:
+          type: string
+
+          enum:
+            - planned
+            - actual
+            - both
+
+          description: >
+            Determines which trajectories are displayed
+            by the Viewer.
+
+          example: both
+
+    PublicWorkspace:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - id
+        - name
+        - companyId
+        - createdBy
+        - updatedBy
+        - schemaVersion
+        - coreVersion
+        - viewerState
+        - createdAt
+        - updatedAt
+
+      properties:
+        id:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: MongoDB identifier of the Workspace.
+
+          example: 6a67e2433a9141c03ec6e8ff
+
+        name:
+          type: string
+          minLength: 2
+          maxLength: 160
+
+          example: Talara ER-102
+
+        companyId:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            Identifier of the authenticated company
+            that owns the Workspace.
+
+          example: 6a658e1f71ca0a2fee78c7d8
+
+        createdBy:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            Identifier of the user who created
+            the Workspace.
+
+          example: 6a658e2071ca0a2fee78c7d9
+
+        updatedBy:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            Identifier of the user who most recently
+            updated the Workspace.
+
+          example: 6a658e2071ca0a2fee78c7d9
+
+        schemaVersion:
+          type: integer
+          minimum: 1
+
+          description: >
+            Version of the persistent Workspace schema.
+
+          example: 1
+
+        coreVersion:
+          type: string
+
+          description: >
+            Version of erland-well-core used by
+            this Workspace schema.
+
+          example: 0.5.0
+
+        viewerState:
+          $ref: "#/components/schemas/WorkspaceViewerState"
+
+        createdAt:
+          type: string
+          format: date-time
+
+          example: "2026-08-03T20:00:00.000Z"
+
+        updatedAt:
+          type: string
+          format: date-time
+
+          example: "2026-08-03T20:30:00.000Z"
+
+    CreateWorkspaceRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - name
+        - viewerState
+
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 160
+
+          description: >
+            User-defined name used to identify
+            the Workspace.
+
+          example: Talara ER-102
+
+        viewerState:
+          $ref: "#/components/schemas/CreateWorkspaceViewerState"
+
+    CreateWorkspaceResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - workspace
+
+          properties:
+            workspace:
+              $ref: "#/components/schemas/PublicWorkspace"
+
+    UpdateWorkspaceRequest:
+      type: object
+
+      additionalProperties: false
+      minProperties: 1
+
+      description: >
+        Fields accepted when partially updating a Workspace.
+        At least one field is required. When viewerState is
+        supplied, the complete technical Viewer state is
+        required and its Vertical Section Direction is
+        normalized before persistence.
+
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 160
+
+          description: >
+            User-defined name used to identify
+            the Workspace.
+
+          example: Talara ER-102 Updated
+
+        viewerState:
+          $ref: "#/components/schemas/CreateWorkspaceViewerState"
+
+    UpdateWorkspaceResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - workspace
+
+          properties:
+            workspace:
+              $ref: "#/components/schemas/PublicWorkspace"
+
+    ListWorkspacesResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - workspaces
+
+          properties:
+            workspaces:
+              type: array
+
+              description: >
+                Active Workspaces belonging to the
+                authenticated company, ordered by
+                updatedAt from newest to oldest.
+
+              items:
+                $ref: "#/components/schemas/PublicWorkspace"
+
