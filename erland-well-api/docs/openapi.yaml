@@ -1,0 +1,2398 @@
+openapi: 3.0.3
+
+info:
+  title: Erland Well API
+  description: REST API for the Erland Well Platform.
+  version: 0.1.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+tags:
+  - name: Health
+    description: API health and readiness checks.
+
+  - name: Authentication
+    description: User authentication and session management.
+
+  - name: Invitations
+    description: Company user invitation management.
+
+  - name: Workspaces
+    description: >
+      Company Workspace creation, persistence,
+      retrieval, and updating.
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+
+      summary: Check API health
+
+      description: >
+        Returns basic information confirming
+        that the API process is running.
+
+      operationId: getHealth
+
+      responses:
+        "200":
+          description: API is running successfully.
+
+          content:
+            application/json:
+              schema:
+                type: object
+
+                required:
+                  - status
+                  - service
+                  - version
+                  - timestamp
+
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+
+                  service:
+                    type: string
+                    example: erland-well-api
+
+                  version:
+                    type: string
+                    example: 0.1.0
+
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2026-07-26T06:05:39.355Z"
+  /ready:
+    get:
+      tags:
+        - Health
+
+      summary: Check API readiness
+
+      description: >
+        Confirms that the API is running
+        and the database connection is available.
+
+      operationId: getReadiness
+
+      responses:
+        "200":
+          description: API and database are ready.
+
+          content:
+            application/json:
+              schema:
+                type: object
+
+                required:
+                  - status
+                  - service
+                  - database
+                  - timestamp
+
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ready
+
+                  service:
+                    type: string
+                    example: erland-well-api
+
+                  database:
+                    type: string
+                    enum:
+                      - connected
+
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2026-07-26T06:14:24.072Z"
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+
+      summary: Log in a user
+
+      description: >
+        Authenticates an active user with an email
+        and password. Returns a short-lived access
+        token and creates a refresh-token cookie.
+
+      operationId: loginUser
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+
+      responses:
+        "200":
+          description: User authenticated successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+
+  /api/auth/me:
+    get:
+      tags:
+        - Authentication
+
+      summary: Get the current authenticated user
+
+      description: >
+        Returns the public information of the user
+        authenticated with a valid access token.
+
+      operationId: getCurrentUser
+
+      security:
+        - bearerAuth: []
+
+      responses:
+        "200":
+          description: Current user returned successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserResponse"
+
+        "401":
+          description: Access token is missing, invalid, or expired.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: AUTHENTICATION_REQUIRED
+                message: A valid access token is required.
+  /api/auth/refresh:
+    post:
+      tags:
+        - Authentication
+
+      summary: Refresh the access token
+
+      description: >
+        Creates a new short-lived access token using
+        the refresh-token cookie stored by the browser.
+
+      operationId: refreshAccessToken
+
+      responses:
+        "200":
+          description: Access token refreshed successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefreshTokenResponse"
+
+        "401":
+          description: Refresh session is missing, invalid, expired, or revoked.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Authentication
+
+      summary: Log out the current session
+
+      description: >
+        Revokes the refresh session associated
+        with the refresh-token cookie and clears
+        that cookie from the browser.
+
+      operationId: logoutUser
+
+      responses:
+        "204":
+          description: >
+            Session closed successfully.
+            No response body is returned.
+
+        "401":
+          description: Refresh session is missing, invalid, expired, or revoked.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/invitations:
+    get:
+      tags:
+        - Invitations
+
+      summary: List company invitations
+
+      description: >
+        Returns all invitations belonging to the authenticated
+        owner's company. Pending invitations whose expiration
+        date has passed are marked as expired before the list
+        is returned. Invitations are ordered from newest
+        to oldest.
+
+      operationId: listInvitations
+
+      security:
+        - bearerAuth: []
+
+      responses:
+        "200":
+          description: Invitations retrieved successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListInvitationsResponse"
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authenticationRequired:
+                  summary: Access Token is missing
+
+                  value:
+                    status: error
+                    code: AUTHENTICATION_REQUIRED
+                    message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user is not an owner or does
+            not have a valid company membership.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authorizationDenied:
+                  summary: User does not have the owner role
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+                companyMembershipRequired:
+                  summary: Owner does not have a company membership
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to list invitations.
+    post:
+      tags:
+        - Invitations
+
+      summary: Create a company invitation
+
+      description: >
+        Creates an invitation for an engineer or viewer.
+        This endpoint is restricted to authenticated
+        users with the owner role.
+
+      operationId: createInvitation
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvitationRequest"
+
+      responses:
+        "201":
+          description: Invitation created successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateInvitationResponse"
+
+        "401":
+          description: Authentication is required.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "403":
+          description: The authenticated user cannot create invitations.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "409":
+          description: >
+            The user already belongs to the company
+            or a pending invitation already exists.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "422":
+          description: The request body contains invalid data.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/invitations/inspect:
+    post:
+      tags:
+        - Invitations
+
+      summary: Inspect an invitation
+
+      description: >
+        Returns the public information of an invitation
+        using its secure invitation token.
+
+      operationId: inspectInvitation
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InspectInvitationRequest"
+
+      responses:
+        "200":
+          description: Invitation returned successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InspectInvitationResponse"
+
+        "404":
+          description: Invitation is invalid or unavailable.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "409":
+          description: Invitation has already been accepted.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "410":
+          description: Invitation has expired or has been revoked.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "422":
+          description: The request body contains invalid data.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/invitations/accept:
+    post:
+      tags:
+        - Invitations
+
+      summary: Accept an invitation
+
+      description: >
+        Creates a new user account from a valid pending
+        invitation. The email, role, and company are
+        obtained exclusively from the invitation.
+
+      operationId: acceptInvitation
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+
+      responses:
+        "201":
+          description: Invitation accepted and user created successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptInvitationResponse"
+
+        "404":
+          description: Invitation is invalid or unavailable.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "409":
+          description: >
+            The invitation has already been accepted or
+            a user with the invited email already exists.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "410":
+          description: Invitation has expired or has been revoked.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "422":
+          description: The request body contains invalid data.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/invitations/revoke:
+    post:
+      tags:
+        - Invitations
+
+      summary: Revoke an invitation
+
+      description: >
+        Revokes an active pending invitation belonging
+        to the authenticated owner's company. The
+        invitation cannot be used after being revoked.
+
+      operationId: revokeInvitation
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevokeInvitationRequest"
+
+      responses:
+        "200":
+          description: Invitation revoked successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeInvitationResponse"
+
+        "401":
+          description: Authentication is required.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "403":
+          description: >
+            The authenticated user is not an owner
+            or does not belong to a company.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "404":
+          description: >
+            Invitation does not exist, is unavailable,
+            or belongs to another company.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "409":
+          description: >
+            The invitation was already accepted,
+            was already revoked, or cannot be revoked
+            in its current state.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "410":
+          description: Invitation has expired.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "422":
+          description: The request body contains invalid data.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+                
+  /api/workspaces:
+    get:
+      tags:
+        - Workspaces
+
+      summary: List company Workspaces
+
+      description: >
+        Returns the active Workspaces belonging to the
+        authenticated user's company. Soft-deleted
+        Workspaces are excluded. Results are ordered
+        by updatedAt from newest to oldest. Owners,
+        engineers, and viewers may use this endpoint.
+
+      operationId: listWorkspaces
+
+      security:
+        - bearerAuth: []
+
+      responses:
+        "200":
+          description: Workspaces retrieved successfully.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListWorkspacesResponse"
+
+              example:
+                status: success
+
+                data:
+                  workspaces:
+                    - id: 6a67e2433a9141c03ec6e8ff
+                      name: Talara ER-102
+                      companyId: 6a658e1f71ca0a2fee78c7d8
+                      createdBy: 6a658e2071ca0a2fee78c7d9
+                      updatedBy: 6a658e2071ca0a2fee78c7d9
+                      schemaVersion: 1
+                      coreVersion: 0.5.0
+
+                      viewerState:
+                        unitSystem: feet
+
+                        plannedSurveys:
+                          - md: 1000
+                            inc: 10
+                            azi: 90
+                            dateTime: "2026-07-30T15:30:00"
+
+                        actualSurveys:
+                          - md: 1000
+                            inc: 10
+                            azi: 90
+                            dateTime: "2026-07-30T15:30:10"
+
+                        verticalSectionDirection: 350
+                        trajectoryDisplayMode: both
+
+                      createdAt: "2026-08-03T20:00:00.000Z"
+                      updatedAt: "2026-08-03T20:30:00.000Z"
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authenticationRequired:
+                  summary: Access Token is missing
+
+                  value:
+                    status: error
+                    code: AUTHENTICATION_REQUIRED
+                    message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user does not have a valid
+            company membership or is not authorized to
+            access this resource.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to list Workspaces.
+
+                authorizationDenied:
+                  summary: User role is not authorized
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+    post:
+      tags:
+        - Workspaces
+
+      summary: Create a company Workspace
+
+      description: >
+        Creates and persists a Workspace for the authenticated
+        company. This endpoint is restricted to owners and
+        engineers. The companyId, createdBy, updatedBy,
+        schemaVersion, and coreVersion fields are controlled
+        by the backend and cannot be supplied in the request
+        body. The Vertical Section Direction is normalized
+        before persistence.
+
+      operationId: createWorkspace
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceRequest"
+
+            example:
+              name: Talara ER-102
+
+              viewerState:
+                unitSystem: feet
+
+                plannedSurveys:
+                  - md: 1000
+                    inc: 10
+                    azi: 90
+                    dateTime: "2026-07-30T15:30:00"
+
+                  - md: 1010
+                    inc: 11
+                    azi: 91
+                    dateTime: "2026-07-30T15:31:00"
+
+                actualSurveys:
+                  - md: 1000
+                    inc: 10
+                    azi: 90
+                    dateTime: "2026-07-30T15:30:10"
+
+                  - md: 1008
+                    inc: 10.8
+                    azi: 90.7
+                    dateTime: "2026-07-30T15:31:10"
+
+                verticalSectionDirection: -10
+                trajectoryDisplayMode: both
+
+      responses:
+        "201":
+          description: >
+            Workspace created successfully. A supplied
+            Vertical Section Direction of -10 is returned
+            normalized as 350.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateWorkspaceResponse"
+
+              example:
+                status: success
+
+                data:
+                  workspace:
+                    id: 6a67e2433a9141c03ec6e8ff
+                    name: Talara ER-102
+                    companyId: 6a658e1f71ca0a2fee78c7d8
+                    createdBy: 6a658e2071ca0a2fee78c7d9
+                    updatedBy: 6a658e2071ca0a2fee78c7d9
+                    schemaVersion: 1
+                    coreVersion: 0.5.0
+
+                    viewerState:
+                      unitSystem: feet
+
+                      plannedSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:00"
+
+                        - md: 1010
+                          inc: 11
+                          azi: 91
+                          dateTime: "2026-07-30T15:31:00"
+
+                      actualSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:10"
+
+                        - md: 1008
+                          inc: 10.8
+                          azi: 90.7
+                          dateTime: "2026-07-30T15:31:10"
+
+                      verticalSectionDirection: 350
+                      trajectoryDisplayMode: both
+
+                    createdAt: "2026-08-03T20:00:00.000Z"
+                    updatedAt: "2026-08-03T20:00:00.000Z"
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authenticationRequired:
+                  summary: Access Token is missing
+
+                  value:
+                    status: error
+                    code: AUTHENTICATION_REQUIRED
+                    message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user is a viewer, does not
+            have permission to create Workspaces, or does
+            not have a valid company membership.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authorizationDenied:
+                  summary: Viewer cannot create Workspaces
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to create a Workspace.
+
+        "422":
+          description: >
+            The request body contains invalid Workspace
+            data, unknown properties, calculated trajectory
+            fields, or non-increasing survey values.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                invalidWorkspaceData:
+                  summary: Survey data is invalid
+
+                  value:
+                    status: error
+                    code: VALIDATION_ERROR
+                    message: The request body contains invalid data.
+
+  /api/workspaces/{workspaceId}:
+    get:
+      tags:
+        - Workspaces
+
+      summary: Retrieve a Workspace by ID
+
+      description: >
+        Returns one active Workspace belonging to the
+        authenticated user's company. Owners, engineers,
+        and viewers may use this endpoint. A Workspace
+        belonging to another company, a soft-deleted
+        Workspace, and a nonexistent Workspace all produce
+        the same HTTP 404 response to prevent information
+        disclosure.
+
+      operationId: getWorkspaceById
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+
+          description: >
+            MongoDB identifier of the Workspace
+            to retrieve.
+
+          schema:
+            type: string
+            minLength: 24
+            maxLength: 24
+            pattern: "^[A-Fa-f0-9]{24}$"
+
+          example: 6a716cc82d69c4f7546134d2
+
+      responses:
+        "200":
+          description: Workspace retrieved successfully.
+
+          content:
+            application/json:
+              schema:
+                type: object
+
+                additionalProperties: false
+
+                required:
+                  - status
+                  - data
+
+                properties:
+                  status:
+                    type: string
+
+                    enum:
+                      - success
+
+                  data:
+                    type: object
+
+                    additionalProperties: false
+
+                    required:
+                      - workspace
+
+                    properties:
+                      workspace:
+                        $ref: "#/components/schemas/PublicWorkspace"
+
+              example:
+                status: success
+
+                data:
+                  workspace:
+                    id: 6a716cc82d69c4f7546134d2
+                    name: Talara ER-102
+                    companyId: 6a658e1f71ca0a2fee78c7d8
+                    createdBy: 6a658e2071ca0a2fee78c7d9
+                    updatedBy: 6a658e2071ca0a2fee78c7d9
+                    schemaVersion: 1
+                    coreVersion: 0.5.0
+
+                    viewerState:
+                      unitSystem: feet
+
+                      plannedSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:00"
+
+                        - md: 1010
+                          inc: 11
+                          azi: 91
+                          dateTime: "2026-07-30T15:31:00"
+
+                      actualSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:10"
+
+                        - md: 1008
+                          inc: 10.8
+                          azi: 90.7
+                          dateTime: "2026-07-30T15:31:10"
+
+                      verticalSectionDirection: 350
+                      trajectoryDisplayMode: both
+
+                    createdAt: "2026-08-04T04:38:32.281Z"
+                    updatedAt: "2026-08-04T04:38:32.281Z"
+
+        "400":
+          description: >
+            The supplied Workspace identifier is missing
+            or does not have a valid MongoDB ObjectId format.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: INVALID_WORKSPACE_ID
+                message: A valid Workspace identifier is required.
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: AUTHENTICATION_REQUIRED
+                message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user does not have a valid
+            company membership or is not authorized to
+            access this resource.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to retrieve a Workspace.
+
+                authorizationDenied:
+                  summary: User role is not authorized
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+        "404":
+          description: >
+            The Workspace does not exist, belongs to another
+            company, or has been soft-deleted.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: WORKSPACE_NOT_FOUND
+                message: The Workspace was not found.
+
+    patch:
+      tags:
+        - Workspaces
+
+      summary: Update a Workspace by ID
+
+      description: >
+        Partially updates one active Workspace belonging to
+        the authenticated user's company. Only owners and
+        engineers may use this endpoint. The request must
+        contain name, viewerState, or both. When viewerState
+        is supplied, its complete technical state is required.
+        Backend-controlled fields cannot be supplied.
+
+      operationId: updateWorkspace
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+
+          description: >
+            MongoDB identifier of the Workspace
+            to update.
+
+          schema:
+            type: string
+            minLength: 24
+            maxLength: 24
+            pattern: "^[A-Fa-f0-9]{24}$"
+
+          example: 6a716cc82d69c4f7546134d2
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkspaceRequest"
+
+            examples:
+              updateName:
+                summary: Update only the Workspace name
+
+                value:
+                  name: Talara ER-102 Updated
+
+              updateViewerState:
+                summary: Update the complete Viewer state
+
+                value:
+                  viewerState:
+                    unitSystem: feet
+
+                    plannedSurveys:
+                      - md: 1000
+                        inc: 10
+                        azi: 90
+                        dateTime: "2026-07-30T15:30:00"
+
+                      - md: 1010
+                        inc: 11
+                        azi: 91
+                        dateTime: "2026-07-30T15:31:00"
+
+                    actualSurveys:
+                      - md: 1000
+                        inc: 10
+                        azi: 90
+                        dateTime: "2026-07-30T15:30:10"
+
+                      - md: 1008
+                        inc: 10.8
+                        azi: 90.7
+                        dateTime: "2026-07-30T15:31:10"
+
+                    verticalSectionDirection: -10
+                    trajectoryDisplayMode: both
+
+      responses:
+        "200":
+          description: >
+            Workspace updated successfully. A supplied
+            Vertical Section Direction of -10 is returned
+            normalized as 350.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateWorkspaceResponse"
+
+              example:
+                status: success
+
+                data:
+                  workspace:
+                    id: 6a716cc82d69c4f7546134d2
+                    name: Talara ER-102 Updated
+                    companyId: 6a658e1f71ca0a2fee78c7d8
+                    createdBy: 6a658e2071ca0a2fee78c7d9
+                    updatedBy: 6a658e2071ca0a2fee78c7da
+                    schemaVersion: 1
+                    coreVersion: 0.5.0
+
+                    viewerState:
+                      unitSystem: feet
+
+                      plannedSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:00"
+
+                        - md: 1010
+                          inc: 11
+                          azi: 91
+                          dateTime: "2026-07-30T15:31:00"
+
+                      actualSurveys:
+                        - md: 1000
+                          inc: 10
+                          azi: 90
+                          dateTime: "2026-07-30T15:30:10"
+
+                        - md: 1008
+                          inc: 10.8
+                          azi: 90.7
+                          dateTime: "2026-07-30T15:31:10"
+
+                      verticalSectionDirection: 350
+                      trajectoryDisplayMode: both
+
+                    createdAt: "2026-08-04T04:38:32.281Z"
+                    updatedAt: "2026-08-04T15:30:00.000Z"
+
+        "400":
+          description: >
+            The supplied Workspace identifier is missing
+            or does not have a valid MongoDB ObjectId format.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: INVALID_WORKSPACE_ID
+                message: A valid Workspace identifier is required.
+
+        "401":
+          description: >
+            Authentication is required or the supplied
+            Access Token is invalid.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: AUTHENTICATION_REQUIRED
+                message: A valid access token is required.
+
+        "403":
+          description: >
+            The authenticated user is a viewer, does not have
+            permission to update Workspaces, or does not have
+            a valid company membership.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              examples:
+                authorizationDenied:
+                  summary: Viewer cannot update Workspaces
+
+                  value:
+                    status: error
+                    code: AUTHORIZATION_DENIED
+                    message: You do not have permission to access this resource.
+
+                companyMembershipRequired:
+                  summary: Company membership is missing
+
+                  value:
+                    status: error
+                    code: COMPANY_MEMBERSHIP_REQUIRED
+                    message: A company membership is required to update a Workspace.
+
+        "404":
+          description: >
+            The Workspace does not exist, belongs to another
+            company, or has been soft-deleted.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: WORKSPACE_NOT_FOUND
+                message: The Workspace was not found.
+
+        "422":
+          description: >
+            The request body is empty, contains unknown or
+            backend-controlled fields, contains an incomplete
+            Viewer state, or contains invalid survey data.
+
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+              example:
+                status: error
+                code: VALIDATION_ERROR
+                message: The request body contains invalid data.
+
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Enter the access token returned by
+        POST /api/auth/login.
+
+  schemas:
+    LoginRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - email
+        - password
+
+      properties:
+        email:
+          type: string
+          format: email
+          example: erland@example.com
+
+        password:
+          type: string
+          format: password
+          minLength: 12
+          example: SecurePassword#2026
+
+    PublicUser:
+      type: object
+
+      required:
+        - id
+        - name
+        - email
+        - role
+        - companyId
+        - isActive
+        - createdAt
+        - updatedAt
+
+      properties:
+        id:
+          type: string
+          example: 6a658e2071ca0a2fee78c7d9
+
+        name:
+          type: string
+          example: Erland Ruiz Rivera
+
+        email:
+          type: string
+          format: email
+          example: erland@example.com
+
+        role:
+          type: string
+          enum:
+            - owner
+            - engineer
+            - viewer
+
+        companyId:
+          type: string
+          nullable: true
+          example: 6a658e1f71ca0a2fee78c7d8
+
+        isActive:
+          type: boolean
+          example: true
+
+        createdAt:
+          type: string
+          format: date-time
+
+        updatedAt:
+          type: string
+          format: date-time
+
+    LoginResponse:
+      type: object
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          required:
+            - user
+            - accessToken
+
+          properties:
+            user:
+              $ref: "#/components/schemas/PublicUser"
+
+            accessToken:
+              type: string
+              description: Short-lived JWT access token.
+
+    CurrentUserResponse:
+      type: object
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          required:
+            - user
+
+          properties:
+            user:
+              $ref: "#/components/schemas/PublicUser"
+
+    ErrorResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - code
+        - message
+
+      properties:
+        status:
+          type: string
+          enum:
+            - error
+
+        code:
+          type: string
+          example: AUTHENTICATION_REQUIRED
+
+        message:
+          type: string
+          example: A valid access token is required.
+
+    RefreshTokenResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - accessToken
+
+          properties:
+            accessToken:
+              type: string
+              description: Newly generated short-lived JWT access token.
+              example: TOKEN_OCULTO
+    PublicInvitation:
+      type: object
+
+      required:
+        - id
+        - email
+        - role
+        - companyId
+        - invitedBy
+        - status
+        - expiresAt
+        - createdAt
+        - updatedAt
+
+      properties:
+        id:
+          type: string
+          example: 6a658e1f71ca0a2fee78c7da
+
+        email:
+          type: string
+          format: email
+          example: engineer@example.com
+
+        role:
+          type: string
+          enum:
+            - engineer
+            - viewer
+
+        companyId:
+          type: string
+          example: 6a658e1f71ca0a2fee78c7d8
+
+        invitedBy:
+          type: string
+          example: 6a658e2071ca0a2fee78c7d9
+
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - revoked
+            - expired
+
+        expiresAt:
+          type: string
+          format: date-time
+
+        acceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+        acceptedUserId:
+          type: string
+          nullable: true
+
+        createdAt:
+          type: string
+          format: date-time
+
+        updatedAt:
+          type: string
+          format: date-time
+
+    InvitationPreview:
+      type: object
+
+      required:
+        - id
+        - email
+        - role
+        - companyId
+        - status
+        - expiresAt
+
+      properties:
+        id:
+          type: string
+          example: 6a658e1f71ca0a2fee78c7da
+
+        email:
+          type: string
+          format: email
+          example: engineer@example.com
+
+        role:
+          type: string
+          enum:
+            - engineer
+            - viewer
+
+        companyId:
+          type: string
+          example: 6a658e1f71ca0a2fee78c7d8
+
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - revoked
+            - expired
+
+        expiresAt:
+          type: string
+          format: date-time
+
+    CreateInvitationRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - email
+        - role
+
+      properties:
+        email:
+          type: string
+          format: email
+          example: engineer@example.com
+
+        role:
+          type: string
+          enum:
+            - engineer
+            - viewer
+
+    CreateInvitationResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - invitation
+            - invitationToken
+
+          properties:
+            invitation:
+              $ref: "#/components/schemas/PublicInvitation"
+
+            invitationToken:
+              type: string
+              minLength: 43
+              maxLength: 43
+              pattern: "^[A-Za-z0-9_-]{43}$"
+
+              description: >
+                Development-only invitation token.
+                In production, this token will be
+                delivered through the email service.
+    InspectInvitationRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - token
+
+      properties:
+        token:
+          type: string
+          minLength: 43
+          maxLength: 43
+          pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Secure invitation token.
+
+    InspectInvitationResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - invitation
+
+          properties:
+            invitation:
+              $ref: "#/components/schemas/InvitationPreview"
+
+    AcceptedInvitation:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - id
+        - email
+        - role
+        - companyId
+        - status
+        - expiresAt
+        - acceptedAt
+        - acceptedUserId
+
+      properties:
+        id:
+          type: string
+          example: 6a658e1f71ca0a2fee78c7da
+
+        email:
+          type: string
+          format: email
+          example: engineer@example.com
+
+        role:
+          type: string
+          enum:
+            - engineer
+            - viewer
+
+        companyId:
+          type: string
+          example: 6a658e1f71ca0a2fee78c7d8
+
+        status:
+          type: string
+          enum:
+            - accepted
+
+        expiresAt:
+          type: string
+          format: date-time
+
+        acceptedAt:
+          type: string
+          format: date-time
+
+        acceptedUserId:
+          type: string
+          example: 6a658e2071ca0a2fee78c7d9
+
+    AcceptInvitationRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - token
+        - name
+        - password
+
+      properties:
+        token:
+          type: string
+          minLength: 43
+          maxLength: 43
+          pattern: "^[A-Za-z0-9_-]{43}$"
+          description: Secure invitation token.
+
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: Daniela Torres
+
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,128}$"
+
+          description: >
+            Must contain at least one lowercase letter,
+            one uppercase letter, one number, and one
+            special character.
+
+          example: SecurePassword#2026
+
+    AcceptInvitationResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - user
+            - invitation
+
+          properties:
+            user:
+              $ref: "#/components/schemas/PublicUser"
+
+            invitation:
+              $ref: "#/components/schemas/AcceptedInvitation"
+
+    RevokeInvitationRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - invitationId
+
+      properties:
+        invitationId:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            MongoDB identifier of the invitation
+            that the authenticated owner wants
+            to revoke.
+
+          example: 6a67e2433a9141c03ec6e8ff
+
+    RevokeInvitationResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - invitation
+
+          properties:
+            invitation:
+              $ref: "#/components/schemas/PublicInvitation"
+
+    ListInvitationsResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - invitations
+
+          properties:
+            invitations:
+              type: array
+
+              description: >
+                Invitations belonging to the authenticated
+                owner's company, ordered from newest
+                to oldest.
+
+              items:
+                $ref: "#/components/schemas/PublicInvitation"
+
+    WorkspaceSurveyStation:
+      type: object
+
+      additionalProperties: false
+
+      description: >
+        Directional survey station stored by the Viewer.
+        Calculated trajectory fields such as TVD, North,
+        East, Vertical Section, and Dogleg Severity are
+        not persisted.
+
+      required:
+        - md
+        - inc
+        - azi
+        - dateTime
+
+      properties:
+        md:
+          type: number
+          format: double
+          minimum: 0
+
+          description: >
+            Measured Depth. Values inside each survey
+            collection must be strictly increasing.
+
+          example: 1000
+
+        inc:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 180
+
+          description: Inclination expressed in degrees.
+
+          example: 10
+
+        azi:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 360
+          exclusiveMaximum: true
+
+          description: >
+            Azimuth expressed in degrees and normalized
+            to the range from 0 inclusive to 360 exclusive.
+
+          example: 90
+
+        dateTime:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?$'
+
+          description: >
+            Local survey date and time without a timezone.
+            Seconds are required and one to three
+            millisecond digits are optional. Values inside
+            each survey collection must be strictly
+            increasing.
+
+          example: "2026-07-30T15:30:00.400"
+
+    WorkspaceViewerState:
+      type: object
+
+      additionalProperties: false
+
+      description: >
+        Persistent state required to restore the
+        Erland Well Viewer.
+
+      required:
+        - unitSystem
+        - plannedSurveys
+        - actualSurveys
+        - verticalSectionDirection
+        - trajectoryDisplayMode
+
+      properties:
+        unitSystem:
+          type: string
+
+          enum:
+            - feet
+            - meters
+
+          description: >
+            Unit system displayed by the Viewer.
+            The backend maps feet to the Core API
+            unit system and meters to the Core SI
+            unit system.
+
+          example: feet
+
+        plannedSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Planned directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        actualSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Actual directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        verticalSectionDirection:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 360
+          exclusiveMaximum: true
+
+          description: >
+            Vertical Section Direction expressed in
+            degrees and normalized by the API to the
+            range from 0 inclusive to 360 exclusive.
+
+          example: 90
+
+        trajectoryDisplayMode:
+          type: string
+
+          enum:
+            - planned
+            - actual
+            - both
+
+          description: >
+            Determines which trajectories are displayed
+            by the Viewer.
+
+          example: both
+
+    CreateWorkspaceViewerState:
+      type: object
+
+      additionalProperties: false
+
+      description: >
+        Viewer state accepted when creating a Workspace.
+        The API normalizes the Vertical Section Direction
+        before persistence.
+
+      required:
+        - unitSystem
+        - plannedSurveys
+        - actualSurveys
+        - verticalSectionDirection
+        - trajectoryDisplayMode
+
+      properties:
+        unitSystem:
+          type: string
+
+          enum:
+            - feet
+            - meters
+
+          description: >
+            Unit system displayed by the Viewer.
+            The backend maps feet to the Core API
+            unit system and meters to the Core SI
+            unit system.
+
+          example: feet
+
+        plannedSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Planned directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        actualSurveys:
+          type: array
+          minItems: 1
+
+          description: >
+            Actual directional survey stations ordered
+            by strictly increasing Measured Depth and
+            local date and time.
+
+          items:
+            $ref: "#/components/schemas/WorkspaceSurveyStation"
+
+        verticalSectionDirection:
+          type: number
+          format: double
+
+          description: >
+            Vertical Section Direction expressed in degrees.
+            Any finite JSON number is accepted. The API
+            normalizes it to the range from 0 inclusive
+            to 360 exclusive before persistence.
+
+          example: -10
+
+        trajectoryDisplayMode:
+          type: string
+
+          enum:
+            - planned
+            - actual
+            - both
+
+          description: >
+            Determines which trajectories are displayed
+            by the Viewer.
+
+          example: both
+
+    PublicWorkspace:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - id
+        - name
+        - companyId
+        - createdBy
+        - updatedBy
+        - schemaVersion
+        - coreVersion
+        - viewerState
+        - createdAt
+        - updatedAt
+
+      properties:
+        id:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: MongoDB identifier of the Workspace.
+
+          example: 6a67e2433a9141c03ec6e8ff
+
+        name:
+          type: string
+          minLength: 2
+          maxLength: 160
+
+          example: Talara ER-102
+
+        companyId:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            Identifier of the authenticated company
+            that owns the Workspace.
+
+          example: 6a658e1f71ca0a2fee78c7d8
+
+        createdBy:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            Identifier of the user who created
+            the Workspace.
+
+          example: 6a658e2071ca0a2fee78c7d9
+
+        updatedBy:
+          type: string
+          minLength: 24
+          maxLength: 24
+          pattern: "^[A-Fa-f0-9]{24}$"
+
+          description: >
+            Identifier of the user who most recently
+            updated the Workspace.
+
+          example: 6a658e2071ca0a2fee78c7d9
+
+        schemaVersion:
+          type: integer
+          minimum: 1
+
+          description: >
+            Version of the persistent Workspace schema.
+
+          example: 1
+
+        coreVersion:
+          type: string
+
+          description: >
+            Version of erland-well-core used by
+            this Workspace schema.
+
+          example: 0.5.0
+
+        viewerState:
+          $ref: "#/components/schemas/WorkspaceViewerState"
+
+        createdAt:
+          type: string
+          format: date-time
+
+          example: "2026-08-03T20:00:00.000Z"
+
+        updatedAt:
+          type: string
+          format: date-time
+
+          example: "2026-08-03T20:30:00.000Z"
+
+    CreateWorkspaceRequest:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - name
+        - viewerState
+
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 160
+
+          description: >
+            User-defined name used to identify
+            the Workspace.
+
+          example: Talara ER-102
+
+        viewerState:
+          $ref: "#/components/schemas/CreateWorkspaceViewerState"
+
+    CreateWorkspaceResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - workspace
+
+          properties:
+            workspace:
+              $ref: "#/components/schemas/PublicWorkspace"
+
+    UpdateWorkspaceRequest:
+      type: object
+
+      additionalProperties: false
+      minProperties: 1
+
+      description: >
+        Fields accepted when partially updating a Workspace.
+        At least one field is required. When viewerState is
+        supplied, the complete technical Viewer state is
+        required and its Vertical Section Direction is
+        normalized before persistence.
+
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 160
+
+          description: >
+            User-defined name used to identify
+            the Workspace.
+
+          example: Talara ER-102 Updated
+
+        viewerState:
+          $ref: "#/components/schemas/CreateWorkspaceViewerState"
+
+    UpdateWorkspaceResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - workspace
+
+          properties:
+            workspace:
+              $ref: "#/components/schemas/PublicWorkspace"
+
+    ListWorkspacesResponse:
+      type: object
+
+      additionalProperties: false
+
+      required:
+        - status
+        - data
+
+      properties:
+        status:
+          type: string
+
+          enum:
+            - success
+
+        data:
+          type: object
+
+          additionalProperties: false
+
+          required:
+            - workspaces
+
+          properties:
+            workspaces:
+              type: array
+
+              description: >
+                Active Workspaces belonging to the
+                authenticated company, ordered by
+                updatedAt from newest to oldest.
+
+              items:
+                $ref: "#/components/schemas/PublicWorkspace"
+

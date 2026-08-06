@@ -1,10 +1,40 @@
+import ApiStatus from "../ApiStatus/ApiStatus";
+import LanguageSelector from "../LanguageSelector/LanguageSelector";
+
+import UserSession from "../UserSession/UserSession";
+
 import "./Navbar.css";
 
+/*
+ * Barra principal del Viewer.
+ * Main Viewer navigation bar.
+ *
+ * Los textos visibles llegan desde App.jsx
+ * según el idioma seleccionado.
+ *
+ * Visible texts are provided by App.jsx
+ * according to the selected language.
+ */
 function Navbar({
+  language,
+  onChangeLanguage,
+  translations,
+
+  apiStatus = null,
+  apiVersion = null,
+  onRetryApiConnection,
+
+  authUser,
+  authStatus,
+  onSignOut,
+  authTranslations,
+
   unitSystem,
   onChangeUnitSystem,
   isUnitLocked,
+
   onResetProject,
+
   demoWells,
   onLoadDemoWell,
 }) {
@@ -15,13 +45,14 @@ function Navbar({
 
         <div>
           <h1 className="navbar__title">Erland Well Viewer</h1>
-          <p className="navbar__subtitle">Directional well trajectory viewer</p>
+
+          <p className="navbar__subtitle">{translations.subtitle}</p>
         </div>
       </div>
 
       <div className="navbar__meta">
         <label className="navbar__unit-selector">
-          <span>Units</span>
+          <span>{translations.units}</span>
 
           <select
             value={unitSystem}
@@ -29,28 +60,37 @@ function Navbar({
             onChange={(event) => onChangeUnitSystem(event.target.value)}
           >
             <option value="feet">Feet / ft</option>
+
             <option value="meters">Meters / m</option>
           </select>
 
           {isUnitLocked && (
             <small className="navbar__unit-help">
-              Units locked after survey input
+              {translations.unitsLocked}
             </small>
           )}
         </label>
 
         <label className="navbar__demo-selector">
-          <span>Demo wells</span>
+          <span>{translations.demoWells}</span>
 
           <select
             defaultValue=""
             onChange={(event) => {
               onLoadDemoWell(event.target.value);
+
+              /*
+               * Reinicia el selector después
+               * de cargar el modelo.
+               *
+               * Resets the selector after
+               * loading the model.
+               */
               event.target.value = "";
             }}
           >
             <option value="" disabled>
-              Cargar modelo
+              {translations.loadModel}
             </option>
 
             {demoWells.map((demoWell) => (
@@ -61,13 +101,37 @@ function Navbar({
           </select>
         </label>
 
+        <LanguageSelector
+          language={language}
+          onChangeLanguage={onChangeLanguage}
+          translations={translations}
+        />
+
         <button
           type="button"
           className="navbar__reset"
           onClick={onResetProject}
         >
-          Nuevo proyecto
+          {translations.newProject}
         </button>
+
+        {apiStatus && (
+          <ApiStatus
+            status={apiStatus}
+            version={apiVersion}
+            onRetry={onRetryApiConnection}
+            translations={translations}
+          />
+        )}
+
+        {authUser && (
+          <UserSession
+            user={authUser}
+            status={authStatus}
+            onSignOut={onSignOut}
+            translations={authTranslations}
+          />
+        )}
 
         <span className="navbar__badge">v0.5.0</span>
       </div>

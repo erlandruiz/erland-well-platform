@@ -1,0 +1,86 @@
+/*
+ * Selector de idioma del Viewer.
+ * Viewer language selector.
+ */
+
+.language-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 130px;
+}
+
+.language-selector__label {
+  color: var(--text-secondary, #a7b0c0);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.language-selector__select {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+
+  color: var(--text-primary, #f5f7fa);
+  background-color: var(--surface-secondary, #1c2533);
+
+  border: 1px solid var(--border-color, #344054);
+  border-radius: 0.5rem;
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+/*
+ * Estado interactivo.
+ * Interactive state.
+ */
+
+.language-selector__select:hover {
+  border-color: var(--accent-color, #5b9cff);
+}
+
+.language-selector__select:focus {
+  border-color: var(--accent-color, #5b9cff);
+  box-shadow: 0 0 0 3px rgb(91 156 255 / 18%);
+  outline: none;
+}
+
+/*
+ * Las opciones usan colores compatibles
+ * con el fondo oscuro del Navbar.
+ *
+ * Options use colors compatible
+ * with the Navbar dark background.
+ */
+
+.language-selector__select option {
+  color: #f5f7fa;
+  background-color: #1c2533;
+}
+
+/*
+ * En pantallas pequeñas el selector ocupa
+ * todo el ancho disponible.
+ *
+ * On small screens, the selector uses
+ * the complete available width.
+ */
+
+@media screen and (max-width: 768px) {
+  .language-selector {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .language-selector__select {
+    width: 100%;
+  }
+}

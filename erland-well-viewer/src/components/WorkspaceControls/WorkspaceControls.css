@@ -1,0 +1,365 @@
+/*
+ * Controles de persistencia de Workspaces.
+ * Workspace persistence controls.
+ */
+
+.workspace-controls {
+  display: grid;
+
+  grid-template-columns:
+    minmax(160px, 0.7fr)
+    minmax(220px, 1.4fr)
+    110px
+    minmax(220px, 1fr)
+    130px;
+
+  grid-template-areas:
+    "heading list load name save"
+    "message message message message message";
+
+  align-items: end;
+  gap: 0.75rem;
+
+  width: 100%;
+  padding: 0.85rem 1rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(56, 189, 248, 0.06),
+      transparent 45%
+    ),
+    rgba(255, 255, 255, 0.025);
+}
+
+/*
+ * Encabezado y estado del Workspace.
+ * Workspace heading and status.
+ */
+
+.workspace-controls__heading {
+  grid-area: heading;
+
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+}
+
+.workspace-controls__heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  min-width: 0;
+}
+
+.workspace-controls__title {
+  margin: 0;
+
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.workspace-controls__status {
+  display: inline-flex;
+  align-items: center;
+
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0.2rem 0.6rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+
+  font-size: 0.72rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.workspace-controls__status--local {
+  border-color: rgba(245, 158, 11, 0.45);
+
+  background: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+}
+
+.workspace-controls__status--persisted {
+  border-color: rgba(34, 197, 94, 0.45);
+
+  background: rgba(34, 197, 94, 0.1);
+  color: #4ade80;
+}
+
+/*
+ * Campos del formulario.
+ * Form fields.
+ */
+
+.workspace-controls__field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+
+  min-width: 0;
+
+  color: var(--color-text-soft);
+  font-size: 0.8rem;
+}
+
+.workspace-controls__field--list {
+  grid-area: list;
+}
+
+.workspace-controls__field--name {
+  grid-area: name;
+}
+
+.workspace-controls__field > span {
+  min-height: 1rem;
+
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.workspace-controls__field select,
+.workspace-controls__field input {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+
+  background: var(--color-bg-soft);
+  color: var(--color-text);
+
+  font-family: inherit;
+  font-size: 0.85rem;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.workspace-controls__field select {
+  cursor: pointer;
+}
+
+.workspace-controls__field input::placeholder {
+  color: var(--color-muted);
+}
+
+.workspace-controls__field select:hover:not(:disabled),
+.workspace-controls__field input:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.workspace-controls__field select:focus,
+.workspace-controls__field input:focus {
+  border-color: var(--color-primary);
+
+  box-shadow:
+    0 0 0 3px var(--color-primary-soft);
+}
+
+.workspace-controls__field select:disabled,
+.workspace-controls__field input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/*
+ * Botones de carga y guardado.
+ * Load and save buttons.
+ */
+
+.workspace-controls__button {
+  box-sizing: border-box;
+
+  min-height: 38px;
+  padding: 0.45rem 0.85rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+
+  color: var(--color-text);
+
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.workspace-controls__button--load {
+  grid-area: load;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--color-bg-soft),
+      var(--color-bg)
+    );
+}
+
+.workspace-controls__button--save {
+  grid-area: save;
+
+  border-color: rgba(56, 189, 248, 0.55);
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--color-primary),
+      #0284c7
+    );
+
+  color: #ffffff;
+}
+
+.workspace-controls__button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.workspace-controls__button--load:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+
+  box-shadow:
+    0 10px 20px rgba(56, 189, 248, 0.12);
+}
+
+.workspace-controls__button--save:hover:not(:disabled) {
+  box-shadow:
+    0 10px 22px rgba(56, 189, 248, 0.25);
+}
+
+.workspace-controls__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/*
+ * Mensajes informativos y de error.
+ * Informational and error messages.
+ */
+
+.workspace-controls__notice {
+  grid-area: message;
+
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.workspace-controls__notice--info {
+  border-color: rgba(56, 189, 248, 0.35);
+
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--color-text-soft);
+}
+
+.workspace-controls__notice--success {
+  border-color: rgba(34, 197, 94, 0.4);
+
+  background: rgba(34, 197, 94, 0.08);
+  color: #4ade80;
+}
+
+.workspace-controls__notice--warning {
+  border-color: rgba(245, 158, 11, 0.4);
+
+  background: rgba(245, 158, 11, 0.08);
+  color: #fbbf24;
+}
+
+.workspace-controls__notice--error {
+  border-color: rgba(248, 113, 113, 0.4);
+
+  background: rgba(248, 113, 113, 0.08);
+  color: #f87171;
+}
+
+/*
+ * En tablet, los controles se distribuyen
+ * en dos columnas.
+ *
+ * On tablets, controls are distributed
+ * across two columns.
+ */
+
+@media screen and (max-width: 1050px) {
+  .workspace-controls {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    grid-template-areas:
+      "heading heading"
+      "list load"
+      "name save"
+      "message message";
+  }
+
+  .workspace-controls__button {
+    width: 100%;
+  }
+}
+
+/*
+ * En celular, cada control ocupa
+ * una fila completa.
+ *
+ * On mobile, each control occupies
+ * a full row.
+ */
+
+@media screen and (max-width: 600px) {
+  .workspace-controls {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    grid-template-areas:
+      "heading"
+      "list"
+      "load"
+      "name"
+      "save"
+      "message";
+
+    padding: 0.8rem;
+  }
+
+  .workspace-controls__button {
+    width: 100%;
+  }
+}
