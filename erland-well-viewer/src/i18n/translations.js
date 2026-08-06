@@ -33,7 +33,7 @@ export const TRANSLATIONS = {
 
       loadModel: "Cargar modelo",
 
-      newProject: "Nuevo proyecto",
+      newProject: "Nuevo Workspace",
 
       language: "Idioma",
 
@@ -79,6 +79,49 @@ export const TRANSLATIONS = {
 
       unexpectedError: "No fue posible iniciar sesión. Inténtalo nuevamente.",
     },
+    workspace: {
+      title: "Workspaces",
+
+      name: "Nombre del Workspace",
+
+      namePlaceholder: "Ejemplo: Talara ER-102",
+
+      savedWorkspaces: "Workspaces guardados",
+
+      selectWorkspace: "Selecciona un Workspace",
+
+      noWorkspaces: "No existen Workspaces guardados",
+
+      load: "Cargar",
+
+      loading: "Cargando...",
+
+      save: "Guardar",
+
+      saving: "Guardando...",
+
+      create: "Crear Workspace",
+
+      creating: "Creando Workspace...",
+
+      localDraft: "Borrador local",
+
+      persisted: "Guardado en la nube",
+
+      savedSuccessfully: "Workspace guardado correctamente.",
+
+      loadedSuccessfully: "Workspace cargado correctamente.",
+
+      listError: "No se pudieron obtener los Workspaces.",
+
+      loadError: "No se pudo cargar el Workspace.",
+
+      saveError: "No se pudo guardar el Workspace.",
+
+      authenticationRequired: "Debes iniciar sesión para guardar Workspaces.",
+
+      readOnly: "Tu cuenta tiene acceso de solo lectura.",
+    },
   },
 
   [LANGUAGE.ENGLISH]: {
@@ -93,7 +136,7 @@ export const TRANSLATIONS = {
 
       loadModel: "Load model",
 
-      newProject: "New project",
+      newProject: "New Workspace",
 
       language: "Language",
 
@@ -138,6 +181,49 @@ export const TRANSLATIONS = {
       connectionError: "Unable to connect to Erland Well API.",
 
       unexpectedError: "Unable to sign in. Please try again.",
+    },
+    workspace: {
+      title: "Workspaces",
+
+      name: "Workspace name",
+
+      namePlaceholder: "Example: Talara ER-102",
+
+      savedWorkspaces: "Saved Workspaces",
+
+      selectWorkspace: "Select a Workspace",
+
+      noWorkspaces: "No saved Workspaces found",
+
+      load: "Load",
+
+      loading: "Loading...",
+
+      save: "Save",
+
+      saving: "Saving...",
+
+      create: "Create Workspace",
+
+      creating: "Creating Workspace...",
+
+      localDraft: "Local draft",
+
+      persisted: "Saved in the cloud",
+
+      savedSuccessfully: "Workspace saved successfully.",
+
+      loadedSuccessfully: "Workspace loaded successfully.",
+
+      listError: "Unable to retrieve Workspaces.",
+
+      loadError: "Unable to load the Workspace.",
+
+      saveError: "Unable to save the Workspace.",
+
+      authenticationRequired: "You must sign in to save Workspaces.",
+
+      readOnly: "Your account has read-only access.",
     },
   },
 };

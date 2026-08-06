@@ -5,10 +5,15 @@ import {
 } from "erland-well-core";
 
 import Navbar from "./components/Navbar/Navbar";
+import WorkspaceControls from "./components/WorkspaceControls/WorkspaceControls";
 import LoginForm from "./components/LoginForm/LoginForm";
 import ViewTabs from "./components/ViewTabs/ViewTabs";
 import { useApiHealth } from "./hooks/useApiHealth";
 import { useAuthSession } from "./hooks/useAuthSession";
+import {
+  useWorkspacePersistence,
+  WORKSPACE_ERROR_OPERATION,
+} from "./hooks/useWorkspacePersistence";
 
 import PlannedActualInput from "./components/PlannedActualInput/PlannedActualInput";
 import PlannedActualResults from "./components/PlannedActualResults/PlannedActualResults";
@@ -28,9 +33,17 @@ import {
 } from "./i18n/translation";
 
 import {
+  createWorkspaceId,
   getOrCreateWorkspaceId,
   getWorkspaceStorageKey,
+  isPersistedWorkspaceId,
+  setWorkspaceIdInUrl,
 } from "./workspace/workspaceIdentity";
+
+import {
+  createViewerProjectFromWorkspace,
+  createWorkspaceViewerState,
+} from "./workspace/workspaceViewerState";
 
 import "./App.css";
 
@@ -278,6 +291,7 @@ function App() {
   const {
     status: authStatus,
     user: authUser,
+    accessToken,
     error: authError,
     isAuthenticated,
     signIn,
@@ -291,7 +305,9 @@ function App() {
    * Permanent identifier for this tab
    * or workspace.
    */
-  const [workspaceId] = useState(() => getOrCreateWorkspaceId());
+  const [workspaceId, setWorkspaceId] = useState(() =>
+    getOrCreateWorkspaceId(),
+  );
 
   /*
    * Clave independiente utilizada para guardar
@@ -318,6 +334,26 @@ function App() {
   );
 
   const defaultProject = createInitialProject();
+
+  /*
+   * Nombre visible utilizado al crear
+   * o actualizar el Workspace.
+   *
+   * Visible name used when creating
+   * or updating the Workspace.
+   */
+  const [workspaceName, setWorkspaceName] = useState(
+    savedProject.workspaceName ?? "",
+  );
+
+  /*
+   * Mensaje visible después de cargar
+   * o guardar correctamente un Workspace.
+   *
+   * Visible message after successfully
+   * loading or saving a Workspace.
+   */
+  const [workspaceSuccessMessage, setWorkspaceSuccessMessage] = useState(null);
 
   /*
    * Compatibilidad con proyectos guardados antes de v0.4.0.
@@ -366,6 +402,85 @@ function App() {
   const [trajectoryDisplayMode, setTrajectoryDisplayMode] = useState(
     savedProject.trajectoryDisplayMode ?? defaultProject.trajectoryDisplayMode,
   );
+
+  /*
+   * Persistencia remota de Workspaces
+   * mediante Erland Well API.
+   *
+   * Remote Workspace persistence
+   * through Erland Well API.
+   */
+  const {
+    workspaces,
+    selectedWorkspaceId,
+    isListing: isListingWorkspaces,
+    isLoading: isLoadingWorkspace,
+    isSaving: isSavingWorkspace,
+    error: workspaceError,
+    errorOperation: workspaceErrorOperation,
+    selectWorkspace,
+    loadWorkspace,
+    saveWorkspace,
+    clearWorkspaceError,
+  } = useWorkspacePersistence({
+    accessToken,
+    isAuthenticated,
+  });
+
+  /*
+   * Owner y engineer pueden crear
+   * y actualizar Workspaces.
+   *
+   * Owner and engineer may create
+   * and update Workspaces.
+   */
+  const canEditWorkspaces =
+    authUser?.role === "owner" || authUser?.role === "engineer";
+
+  /*
+   * Cualquier otro rol mantiene
+   * acceso de solo lectura.
+   *
+   * Any other role keeps
+   * read-only access.
+   */
+  const isWorkspaceReadOnly = !canEditWorkspaces;
+
+  const isCurrentWorkspacePersisted = isPersistedWorkspaceId(workspaceId);
+
+  /*
+   * Traduce el tipo de error remoto
+   * a un mensaje visible para el usuario.
+   *
+   * Translates the remote error type
+   * into a user-visible message.
+   */
+  const workspaceErrorMessage =
+    workspaceErrorOperation === WORKSPACE_ERROR_OPERATION.LIST
+      ? translations.workspace.listError
+      : workspaceErrorOperation === WORKSPACE_ERROR_OPERATION.LOAD
+        ? translations.workspace.loadError
+        : workspaceErrorOperation === WORKSPACE_ERROR_OPERATION.SAVE
+          ? translations.workspace.saveError
+          : null;
+
+  const workspaceMessage = workspaceError
+    ? workspaceErrorMessage
+    : workspaceSuccessMessage;
+
+  const workspaceMessageType = workspaceError
+    ? "error"
+    : workspaceSuccessMessage
+      ? "success"
+      : "info";
+
+  const isWorkspaceBusy =
+    isListingWorkspaces || isLoadingWorkspace || isSavingWorkspace;
+
+  const canLoadWorkspace = selectedWorkspaceId.length > 0 && !isWorkspaceBusy;
+
+  const canSaveWorkspace =
+    canEditWorkspaces && workspaceName.trim().length >= 2 && !isWorkspaceBusy;
 
   const unitConfig = getUnitConfig(unitSystem);
   /*
@@ -462,6 +577,33 @@ function App() {
   ]);
 
   /*
+   * Mantiene seleccionado el Workspace actual
+   * cuando también existe en el listado remoto.
+   *
+   * Keeps the current Workspace selected
+   * when it also exists in the remote list.
+   */
+  useEffect(() => {
+    if (!isCurrentWorkspacePersisted) {
+      return;
+    }
+
+    const currentWorkspaceExists = workspaces.some(
+      (workspace) => workspace.id === workspaceId,
+    );
+
+    if (currentWorkspaceExists && selectedWorkspaceId !== workspaceId) {
+      selectWorkspace(workspaceId);
+    }
+  }, [
+    isCurrentWorkspacePersisted,
+    selectedWorkspaceId,
+    selectWorkspace,
+    workspaceId,
+    workspaces,
+  ]);
+
+  /*
    * Guarda la preferencia de idioma separada
    * de los datos técnicos del proyecto.
    *
@@ -490,7 +632,7 @@ function App() {
 
   function handleResetProject() {
     const confirmed = window.confirm(
-      "¿Seguro que deseas crear un nuevo proyecto?\n\n" +
+      "¿Seguro que deseas crear un nuevo Workspace?\n\n" +
         "Se eliminarán todos los surveys ingresados.\n" +
         "Se limpiará la dirección de Vertical Section.\n" +
         "Se desbloquearán las unidades.\n\n" +
@@ -503,12 +645,35 @@ function App() {
 
     const nextProject = createInitialProject();
 
+    /*
+     * Un Workspace nuevo utiliza un ID temporal.
+     * De esta manera, su primer guardado hará POST
+     * en lugar de modificar el Workspace anterior.
+     *
+     * A new Workspace uses a temporary ID.
+     * This makes its first save perform POST
+     * instead of updating the previous Workspace.
+     */
+    const nextWorkspaceId = createWorkspaceId();
+
     setUnitSystem(nextProject.unitSystem);
     setPlannedSurveys(nextProject.plannedSurveys);
     setActualSurveys(nextProject.actualSurveys);
     setVerticalSectionDirection(nextProject.verticalSectionDirection);
     setTrajectoryDisplayMode(nextProject.trajectoryDisplayMode);
     setActiveView("input");
+
+    setWorkspaceName("");
+
+    setWorkspaceSuccessMessage(null);
+
+    clearWorkspaceError();
+
+    selectWorkspace("");
+
+    setWorkspaceIdInUrl(nextWorkspaceId);
+
+    setWorkspaceId(nextWorkspaceId);
 
     localStorage.removeItem(workspaceStorageKey);
   }
@@ -570,6 +735,168 @@ function App() {
   }
 
   /*
+   * Actualiza el nombre visible
+   * del Workspace.
+   *
+   * Updates the visible
+   * Workspace name.
+   */
+  function handleChangeWorkspaceName(nextValue) {
+    const nextWorkspaceName =
+      typeof nextValue === "string"
+        ? nextValue
+        : (nextValue?.target?.value ?? "");
+
+    setWorkspaceName(nextWorkspaceName);
+
+    setWorkspaceSuccessMessage(null);
+
+    clearWorkspaceError();
+  }
+
+  /*
+   * Cambia el Workspace seleccionado
+   * en la lista remota.
+   *
+   * Changes the Workspace selected
+   * in the remote list.
+   */
+  function handleSelectWorkspace(nextWorkspaceId) {
+    selectWorkspace(nextWorkspaceId);
+
+    setWorkspaceSuccessMessage(null);
+
+    clearWorkspaceError();
+  }
+
+  /*
+   * Carga un Workspace desde MongoDB
+   * y reemplaza el estado técnico actual.
+   *
+   * Loads a Workspace from MongoDB
+   * and replaces the current technical state.
+   */
+  async function handleLoadWorkspace() {
+    if (!selectedWorkspaceId) {
+      return;
+    }
+
+    setWorkspaceSuccessMessage(null);
+
+    clearWorkspaceError();
+
+    try {
+      const workspace = await loadWorkspace({
+        workspaceId: selectedWorkspaceId,
+      });
+
+      if (!workspace) {
+        return;
+      }
+
+      const loadedProject = createViewerProjectFromWorkspace(workspace);
+
+      setWorkspaceName(loadedProject.workspaceName);
+
+      setUnitSystem(loadedProject.unitSystem);
+
+      setPlannedSurveys(loadedProject.plannedSurveys);
+
+      setActualSurveys(loadedProject.actualSurveys);
+
+      setVerticalSectionDirection(loadedProject.verticalSectionDirection);
+
+      setTrajectoryDisplayMode(loadedProject.trajectoryDisplayMode);
+
+      setActiveView("input");
+
+      setWorkspaceIdInUrl(loadedProject.workspaceId);
+
+      setWorkspaceId(loadedProject.workspaceId);
+
+      setWorkspaceSuccessMessage(translations.workspace.loadedSuccessfully);
+    } catch {
+      /*
+       * El hook conserva el error y su operación
+       * para mostrar el mensaje correspondiente.
+       *
+       * The hook keeps the error and its operation
+       * to display the corresponding message.
+       */
+    }
+  }
+
+  /*
+   * Crea o actualiza el Workspace actual
+   * utilizando el estado técnico del Viewer.
+   *
+   * Creates or updates the current Workspace
+   * using the Viewer's technical state.
+   */
+  async function handleSaveWorkspace() {
+    if (!canEditWorkspaces) {
+      return;
+    }
+
+    const normalizedWorkspaceName = workspaceName.trim();
+
+    if (normalizedWorkspaceName.length < 2) {
+      return;
+    }
+
+    setWorkspaceSuccessMessage(null);
+
+    clearWorkspaceError();
+
+    const viewerState = createWorkspaceViewerState({
+      unitSystem,
+      plannedSurveys,
+      actualSurveys,
+      verticalSectionDirection,
+      trajectoryDisplayMode,
+    });
+
+    try {
+      const workspace = await saveWorkspace({
+        workspaceId,
+
+        name: normalizedWorkspaceName,
+
+        viewerState,
+      });
+
+      if (!workspace) {
+        return;
+      }
+
+      /*
+       * En el primer guardado, la API reemplaza
+       * el ID temporal con un ObjectId de MongoDB.
+       *
+       * On the first save, the API replaces
+       * the temporary ID with a MongoDB ObjectId.
+       */
+      if (workspace.id !== workspaceId) {
+        setWorkspaceIdInUrl(workspace.id);
+
+        setWorkspaceId(workspace.id);
+      }
+
+      setWorkspaceName(workspace.name);
+
+      setWorkspaceSuccessMessage(translations.workspace.savedSuccessfully);
+    } catch {
+      /*
+       * El hook conserva el error y su operación
+       * para mostrar el mensaje correspondiente.
+       *
+       * The hook keeps the error and its operation
+       * to display the corresponding message.
+       */
+    }
+  }
+
+  /*
    * El Viewer técnico solamente se muestra
    * cuando existe una sesión autenticada.
    *
@@ -608,6 +935,26 @@ function App() {
         onResetProject={handleResetProject}
         demoWells={DEMO_WELLS}
         onLoadDemoWell={handleLoadDemoWell}
+      />
+
+      <WorkspaceControls
+        translations={translations.workspace}
+        workspaceName={workspaceName}
+        onChangeWorkspaceName={handleChangeWorkspaceName}
+        workspaces={workspaces}
+        selectedWorkspaceId={selectedWorkspaceId}
+        onSelectWorkspace={handleSelectWorkspace}
+        onLoadWorkspace={handleLoadWorkspace}
+        onSaveWorkspace={handleSaveWorkspace}
+        isPersistedWorkspace={isCurrentWorkspacePersisted}
+        isListing={isListingWorkspaces}
+        isLoading={isLoadingWorkspace}
+        isSaving={isSavingWorkspace}
+        canLoad={canLoadWorkspace}
+        canSave={canSaveWorkspace}
+        isReadOnly={isWorkspaceReadOnly}
+        message={workspaceMessage}
+        messageType={workspaceMessageType}
       />
 
       <ViewTabs activeView={activeView} onChangeView={setActiveView} />
