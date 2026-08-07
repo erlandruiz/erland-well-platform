@@ -4,6 +4,9 @@ import express from "express";
 import helmet from "helmet";
 
 import { env } from "./config/env.js";
+import {
+  connectDatabase,
+} from "./config/database.js";
 
 import { errorHandler } from "./middleware/error.middleware.js";
 
@@ -16,6 +19,36 @@ import invitationRouter from "./modules/invitations/invitation.routes.js";
 import workspaceRouter from "./modules/workspaces/workspace.routes.js";
 
 import { swaggerUiServe, swaggerUiSetup } from "./config/swagger.js";
+
+
+/*
+ * En producción y desarrollo, la aplicación
+ * conecta MongoDB cuando app.js es importado.
+ *
+ * In production and development, the application
+ * connects to MongoDB when app.js is imported.
+ *
+ * Esto permite que plataformas serverless como
+ * Vercel inicialicen la base de datos aunque
+ * utilicen app.js como punto de entrada.
+ *
+ * This allows serverless platforms such as
+ * Vercel to initialize the database even when
+ * app.js is used as the entry point.
+ *
+ * Durante las pruebas, cada suite controla
+ * su propia conexión a MongoDB Memory Server.
+ *
+ * During tests, each suite controls its own
+ * MongoDB Memory Server connection.
+ */
+if (
+  env.nodeEnvironment !==
+  "test"
+) {
+  await connectDatabase();
+}
+
 /*
  * Crea la aplicación principal de Express.
  * Creates the main Express application.
