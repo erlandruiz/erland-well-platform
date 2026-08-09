@@ -4,9 +4,7 @@ import express from "express";
 import helmet from "helmet";
 
 import { env } from "./config/env.js";
-import {
-  connectDatabase,
-} from "./config/database.js";
+import { connectDatabase } from "./config/database.js";
 
 import { errorHandler } from "./middleware/error.middleware.js";
 
@@ -16,10 +14,10 @@ import healthRouter from "./modules/health/health.routes.js";
 
 import authRouter from "./modules/auth/auth.routes.js";
 import invitationRouter from "./modules/invitations/invitation.routes.js";
+import projectRouter from "./modules/projects/project.routes.js";
 import workspaceRouter from "./modules/workspaces/workspace.routes.js";
 
 import { swaggerUiServe, swaggerUiSetup } from "./config/swagger.js";
-
 
 /*
  * En producción y desarrollo, la aplicación
@@ -42,10 +40,7 @@ import { swaggerUiServe, swaggerUiSetup } from "./config/swagger.js";
  * During tests, each suite controls its own
  * MongoDB Memory Server connection.
  */
-if (
-  env.nodeEnvironment !==
-  "test"
-) {
+if (env.nodeEnvironment !== "test") {
   await connectDatabase();
 }
 
@@ -195,6 +190,15 @@ app.use("/api/invitations", invitationRouter);
  * the Viewer's technical Workspaces.
  */
 app.use("/api/workspaces", workspaceRouter);
+
+/*
+ * Endpoints protegidos para administrar
+ * los Projects de la empresa autenticada.
+ *
+ * Protected endpoints for managing
+ * Projects belonging to the authenticated company.
+ */
+app.use("/api/projects", projectRouter);
 
 app.use(notFoundHandler);
 
